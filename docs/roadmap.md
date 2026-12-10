@@ -1,0 +1,59 @@
+# ArticleGap roadmap
+
+GitHub milestones use the same names and dates. A milestone is done when every item is ticked, CI is green on `main`
+and the README describes what now works.
+
+## M1 MVP: one WikiProject in, ranked gaps out
+
+Target: 2027-01-31. A command and one page that list the missing articles of a WikiProject in a target language, ranked by importance.
+
+- [ ] Django project, settings per environment, CI with tests, Ruff and type checks
+- [ ] Action API client with batching, continuation, retries and a proper User-Agent
+- [ ] Fetch a WikiProject's articles with importance and quality; compare WP1's API with assessment categories and record the choice in `docs/decisions.md`
+- [ ] Find articles without an interlanguage link to the target language; handle redirects and disambiguation pages
+- [ ] First ranking by importance, then quality
+- [ ] `find_gaps <project> --lang ur` command and a server-rendered results page
+- [ ] Recorded fixtures for one small and one large WikiProject
+
+## M2 Ranking, filters and saved runs
+
+Target: 2027-02-14. Rankings a person can trust and reopen without new API calls.
+
+- [ ] Pageviews client with caching and a date window
+- [ ] Score = importance + quality + pageviews, with adjustable weights and the parts shown per article
+- [ ] Background runs with progress, cancel, retry and resume
+- [ ] Filters: importance, quality class, minimum views, article length, topic category
+- [ ] CSV and JSON export, and a wikitext table to paste on a wiki page
+- [ ] Measure one large WikiProject end to end and record the time and number of API calls
+
+## M3 Work lists for editing groups
+
+Target: 2027-03-14. An organiser turns a run into a list and a group works through it.
+
+- [ ] Sign in with Wikimedia OAuth, least scope needed
+- [ ] Create a work list from a run; share link; roles for organiser and editor
+- [ ] Claim, release and note an item; two people cannot claim the same item
+- [ ] Detect publication from the interlanguage link and mark the item done
+- [ ] Progress page: claimed, published, words added, per editor and per week
+- [ ] Micro-task export: small tasks such as a lead paragraph or an infobox
+
+## M4 Interface, Urdu and Toolforge launch
+
+Target: 2027-04-18. A public tool people can use in Urdu.
+
+- [ ] Vue and Codex front end for results and work lists
+- [ ] English and Urdu interface, right-to-left layout, Urdu strings checked by the owner
+- [ ] Accessibility pass with keyboard and screen reader, automated checks in CI
+- [ ] Deploy to Toolforge: database, jobs, OAuth consumer, health page
+- [ ] Rate limits and an abuse check on run creation
+- [ ] Playwright tests for the main journeys in both languages
+
+## M5 Evidence, docs and v1.0.0
+
+Target: 2027-05-16. Proof the ranking helps, and a release.
+
+- [ ] Compare rankings with a hand-picked list for two WikiProjects and publish the result, good or bad
+- [ ] Gap snapshots over time: is the gap closing?
+- [ ] Public read-only API with documentation
+- [ ] User guide for organisers, contributor guide, security policy
+- [ ] Screenshots, walkthrough video, portfolio page, tagged release v1.0.0
