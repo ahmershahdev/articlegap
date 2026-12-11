@@ -20,7 +20,8 @@ in July 2024.
 
 ## Status
 
-Planning. No code yet. The tasks for each milestone are in [docs/roadmap.md](docs/roadmap.md).
+M1 is underway. The Django foundation and automated checks are in place. Wikimedia data collection is next.
+See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
 |---|---|---|
@@ -34,6 +35,26 @@ Planning. No code yet. The tasks for each milestone are in [docs/roadmap.md](doc
 
 Python, Django, MediaWiki Action API, Pageviews API, Wikidata, Vue with Wikimedia's Codex components, pytest,
 Playwright, GitHub Actions, Toolforge.
+
+## Local development
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.
+
+```sh
+uv sync --locked
+uv run --locked python manage.py check
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy
+uv run --locked pytest
+```
+
+`manage.py` defaults to development settings. Pytest loads the test settings and blocks network sockets. The WSGI
+entry point defaults to production settings, which require `ARTICLEGAP_SECRET_KEY` and a comma-separated list of
+hostnames in `ARTICLEGAP_ALLOWED_HOSTS`. Production database and hosting setup are part of the Toolforge milestone.
+
+Use a branch and open a PR for each roadmap item. Keep commits focused, and squash-merge after CI passes and review
+threads are resolved. See [AGENTS.md](AGENTS.md) for the change rules.
 
 ## Out of scope
 
