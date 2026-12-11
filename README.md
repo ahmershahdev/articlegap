@@ -25,6 +25,7 @@ WikiProject importance, article quality, and pageviews, with each contribution v
 execute in a separate worker and can be reopened, canceled, retried, or resumed. The service
 resolves redirects, skips disambiguation pages, and keeps assessed lists eligible.
 Saved results can be filtered by importance, quality class, minimum views, English article length, and topic category.
+Download the filtered rows as CSV or JSON, or open the wikitext table to copy into a wiki page.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |

@@ -49,6 +49,8 @@ The web form queues runs and redirects to a saved status URL. `process_gap_runs`
 
 The worker stores article length in bytes and visible English Wikipedia category memberships for batches of up to 50 canonical page IDs. It follows category continuation and commits each batch together. Saved result filters query local rows, combine criteria with AND, and retain the stored ranks. Topic names match exact direct memberships after normalizing case, Unicode spelling and underscores. Length and view bounds exclude rows with no saved value for that field. Older completed runs open with unavailable metadata. [MediaWiki categories API](https://www.mediawiki.org/wiki/API:Categories)
 
+Completed runs stream CSV, JSON and wikitext from the same filtered query as the results page. The exports keep saved rank, assessment labels, length, view coverage and the score breakdown. JSON also includes the run's project, target language, date window and weights. CSV treats formula-like text as a literal, and the wikitext table escapes title and assessment text before linking to English Wikipedia. [CSV output in Django](https://docs.djangoproject.com/en/6.1/howto/outputting-csv/) · [MediaWiki tables](https://www.mediawiki.org/wiki/Help:Tables)
+
 In M3, a `WorkList` references a completed run and `WorkItem` tracks the editor and state for a selected article. Claims must be atomic. A publication check verifies the target-language link before marking an item published. M5 adds `Snapshot` for comparisons over time.
 
 ## Toolforge

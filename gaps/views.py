@@ -2,11 +2,19 @@ from typing import Any
 from uuid import UUID
 
 from django import forms
-from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBadRequest,
+    StreamingHttpResponse,
+)
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.urls import reverse
+from django.views.decorators.http import require_http_methods, require_safe
 
-from .filters import ResultFilters
+from .exports import csv_rows, json_rows, wikitext_rows
+from .filters import filter_items
 from .models import GapItem, GapRun, RunPhase, RunStatus
 from .ranking import DEFAULT_WEIGHTS, ScoreWeights
 from .runs import (
@@ -16,6 +24,12 @@ from .runs import (
     saved_items,
     saved_results,
 )
+
+EXPORT_LABELS = {
+    "csv": "Download CSV",
+    "json": "Download JSON",
+    "wikitext": "View wikitext",
+}
 
 
 class GapSearchForm(forms.Form):
@@ -102,15 +116,20 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
         status = 409
     results = None
     filters = None
+    export_links: list[tuple[str, str]] = []
     if run.status == RunStatus.COMPLETED:
-        items = saved_items(run)
-        filters = ResultFilters(items, request.GET or None)
-        if not filters.is_bound:
-            results = list(saved_results(run, items=items))
-        elif filters.is_valid():
-            results = list(saved_results(run, items=filters.apply(items)))
-        else:
+        filters, items = filter_items(saved_items(run), request.GET)
+        if items is None:
             status = 400
+        else:
+            results = list(saved_results(run, items=items))
+            export_links = [
+                (
+                    label,
+                    reverse("gap-run-export", args=[run.pk, kind], query=request.GET),
+                )
+                for kind, label in EXPORT_LABELS.items()
+            ]
     metadata_checked = None
     if run.phase == RunPhase.METADATA:
         metadata_checked = GapItem.objects.filter(
@@ -123,8 +142,58 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
             "run": run,
             "results": results,
             "filters": filters,
+            "export_links": export_links,
             "metadata_checked": metadata_checked,
             "action_conflict": status == 409,
         },
         status=status,
+    )
+
+
+@require_safe
+def gap_run_export(
+    request: HttpRequest, run_id: UUID, format_name: str
+) -> HttpResponse | StreamingHttpResponse:
+    if format_name not in EXPORT_LABELS:
+        raise Http404("Unknown export format.")
+    run = get_object_or_404(GapRun, pk=run_id)
+    if run.status != RunStatus.COMPLETED:
+        return HttpResponse(
+            "Exports are available when the run is complete.",
+            status=409,
+            content_type="text/plain",
+        )
+    form, items = filter_items(saved_items(run), request.GET)
+    if items is None:
+        return HttpResponseBadRequest(form.errors.as_text(), content_type="text/plain")
+
+    rows = saved_results(run, items=items)
+    if format_name == "csv":
+        content, media_type, extension, disposition = (
+            csv_rows(rows),
+            "text/csv",
+            "csv",
+            "attachment",
+        )
+    elif format_name == "json":
+        content, media_type, extension, disposition = (
+            json_rows(run, rows),
+            "application/json",
+            "json",
+            "attachment",
+        )
+    else:
+        content, media_type, extension, disposition = (
+            wikitext_rows(rows),
+            "text/plain",
+            "wiki",
+            "inline",
+        )
+
+    return StreamingHttpResponse(
+        content,
+        content_type=f"{media_type}; charset=utf-8",
+        headers={
+            "Content-Disposition": f'{disposition}; filename="articlegap-{run.pk}.{extension}"'
+        },
     )

@@ -277,7 +277,8 @@ def saved_results(
     run: GapRun, *, items: QuerySet[GapItem] | None = None
 ) -> Iterator[RankedGap]:
     requested_days = (run.window_end - run.window_start).days + 1
-    for item in saved_items(run) if items is None else items:
+    queryset = saved_items(run) if items is None else items
+    for item in queryset.iterator(chunk_size=1000):
         assert item.rank is not None
         yield RankedGap(
             item.rank,

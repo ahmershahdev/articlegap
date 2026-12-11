@@ -50,6 +50,7 @@
     :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }
     .errorlist { color: #94312f; padding-left: 1.25rem; margin: .25rem 0 .5rem; }
     section { margin-top: 2rem; }
+    .export-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; background: #fff; text-align: left; }
     th, td { border-bottom: 1px solid #c5d0d1; padding: .65rem .75rem; }
@@ -128,6 +129,9 @@
     {% if results is not None %}
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Ranked gaps</h2>
+        <nav class="export-links" aria-label="Export results">
+          {% for label, url in export_links %}<a href="{{ url }}">{{ label }}</a>{% endfor %}
+        </nav>
         {% if results %}
           <p>{{ results|length }} article{{ results|length|pluralize }}.{% if run.pageviews_weight %} Pageview window {{ run.window_start|date:'Y-m-d' }} to {{ run.window_end|date:'Y-m-d' }} UTC.{% endif %}</p>
           <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
