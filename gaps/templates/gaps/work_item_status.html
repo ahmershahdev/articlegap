@@ -1,4 +1,6 @@
-{% if item.claimed_by_id %}
+{% if item.publication_detected_at %}
+  Published
+{% elif item.claimed_by_id %}
   Claimed by {{ item.claimed_by.wikimedia_username|default:"an ArticleGap user" }}
 {% else %}
   Available

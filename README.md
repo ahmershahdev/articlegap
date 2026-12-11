@@ -31,7 +31,9 @@ M3 adds Wikimedia sign-in using an identity-only OAuth consumer. From a complete
 **Create a work list** to save the matching articles in rank order. The creator is the organiser. Anyone with the
 share link can view the list, and signed-in visitors can join as editors. **My work lists** shows lists you organise
 or have joined. Organisers and editors can claim available items. The claimant can add a shared note or release the
-item. Notes stay on the work list after release and are visible to anyone with its share link.
+item. Notes stay on the work list after release and are visible to anyone with its share link. The publication
+worker marks an item published when English Wikipedia links to its target edition and saves the linked title and
+detection date.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
@@ -66,6 +68,10 @@ collect length and category data for a project whose saved results predate the f
 
 The CLI runs in the foreground by default. Pass `--background` to queue a run and print its status path.
 `process_gap_runs --once` processes at most one queued or interrupted run.
+
+Run `uv run --locked python manage.py check_publications` to check pending work items once. Use
+`check_publications --watch` in a separate worker to check immediately and repeat each hour. The checks use saved
+page IDs. Opening a work list displays the stored publication status.
 
 Weights default to 50 for importance, 30 for quality, and 20 for pageviews. Adjust them in the web form or with
 `--importance-weight`, `--quality-weight`, and `--pageviews-weight`. A pageview weight of zero skips those lookups.

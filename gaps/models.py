@@ -131,10 +131,22 @@ class WorkItem(models.Model):
     )
     note = models.CharField(max_length=1000, blank=True)
     revision = models.PositiveBigIntegerField(default=0)
+    publication_detected_at = models.DateTimeField(null=True, blank=True)
+    published_title = models.TextField(blank=True)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
                 fields=("work_list", "gap"), name="work_item_unique_gap"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(publication_detected_at__isnull=True, published_title="")
+                    | (
+                        models.Q(publication_detected_at__isnull=False)
+                        & ~models.Q(published_title="")
+                    )
+                ),
+                name="work_item_publication_details",
             ),
         ]

@@ -56,7 +56,9 @@ A work list references a completed run. Creating it stores work items for the se
 
 A work item is available when it has no claimant. Organisers and editors can claim available items. The claimant can release the item and edit its shared note. Notes remain with the item after release. Each change checks the expected revision and the current claimant in one database update. Two requests attempting to claim the same item at the same revision can update at most one row between them. A stale release or note edit gets a conflict response, even if the same editor released and reclaimed the item.
 
-The next M3 item adds publication checks. M5 adds snapshots for comparisons over time.
+The publication worker groups pending work items by target language and checks up to 50 distinct English page IDs at a time. It uses the saved ID to follow page moves and skips deleted pages, redirects and disambiguation pages. A matching interlanguage link records its target title and the first time the worker observed the link. This closes the item and preserves its claimant and note. The observation records when the link was detected. Authorship and the date of the first edit are separate from detection. Each batch is validated before its updates are committed, and later runs skip published items. [MediaWiki language links API](https://www.mediawiki.org/wiki/API:Langlinks)
+
+M5 adds snapshots for comparisons over time.
 
 ## Wikimedia sign-in
 
