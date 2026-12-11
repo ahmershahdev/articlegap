@@ -19,7 +19,7 @@ Target: 2027-01-31. A command and one page that list the missing articles of a W
 
 Target: 2027-02-14. Rankings a person can trust and reopen without new API calls.
 
-- [ ] Pageviews client with caching and a date window
+- [x] Pageviews client with caching and a date window
 - [ ] Score = importance + quality + pageviews, with adjustable weights and the parts shown per article
 - [ ] Background runs with progress, cancel, retry and resume
 - [ ] Filters: importance, quality class, minimum views, article length, topic category
