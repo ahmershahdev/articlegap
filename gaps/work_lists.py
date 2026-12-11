@@ -95,7 +95,9 @@ def work_list_detail(request: HttpRequest, list_id: UUID) -> HttpResponse:
         return redirect("work-list-detail", list_id=work_list.pk)
 
     role = work_list.role_for(user) if user.is_authenticated else None
-    items = work_list.items.select_related("gap").order_by("gap__rank", "pk")
+    items = work_list.items.select_related("gap", "claimed_by").order_by(
+        "gap__rank", "pk"
+    )
     page = Paginator(items, 50).get_page(request.GET.get("page"))
     response = render(
         request,

@@ -30,7 +30,8 @@ The [large-project benchmark](docs/performance.md) records runtime, API request 
 M3 adds Wikimedia sign-in using an identity-only OAuth consumer. From a completed run, apply any filters and choose
 **Create a work list** to save the matching articles in rank order. The creator is the organiser. Anyone with the
 share link can view the list, and signed-in visitors can join as editors. **My work lists** shows lists you organise
-or have joined.
+or have joined. Organisers and editors can claim available items. The claimant can add a shared note or release the
+item. Notes stay on the work list after release and are visible to anyone with its share link.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |

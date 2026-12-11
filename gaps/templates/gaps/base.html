@@ -35,16 +35,17 @@
     }
     fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     legend { padding: 0; font-weight: 700; }
+    .shared-note { overflow-wrap: anywhere; }
     .hint { color: #3c515d; margin: .25rem 0 .75rem; font-size: .9rem; }
     label { display: block; margin-bottom: .25rem; font-weight: 650; }
-    input, select, button {
+    input, select, textarea, button {
       box-sizing: border-box;
       min-height: 2.75rem;
       border-radius: .25rem;
       padding: .45rem .75rem;
       font: inherit;
     }
-    input, select { width: 100%; border: 1px solid #627782; background: #fff; }
+    input, select, textarea { width: 100%; border: 1px solid #627782; background: #fff; }
     button { justify-self: start; border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
     button:hover { background: #0a3e36; }
     :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }

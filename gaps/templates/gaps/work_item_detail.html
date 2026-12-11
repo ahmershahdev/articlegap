@@ -1,0 +1,42 @@
+{% extends "gaps/base.html" %}
+{% block title %}{{ item.gap.title }}{% endblock %}
+{% block heading %}<h1>{{ item.gap.title }}</h1>{% endblock %}
+{% block content %}
+  <p><a href="{{ list_url }}">Back to {{ item.work_list.name }}</a></p>
+  <p><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">Read on English Wikipedia</a></p>
+  <p>{% include "gaps/work_item_status.html" %}</p>
+
+  {% if conflict %}
+    <p role="alert">The item changed or this action is unavailable. Review its current status and try again.</p>
+  {% endif %}
+  {{ form.action.errors }}
+  {{ form.revision.errors }}
+  {% if saved_note %}
+    <section aria-labelledby="saved-note">
+      <h2 id="saved-note">Saved note</h2>
+      <p class="shared-note">{{ saved_note|linebreaksbr }}</p>
+    </section>
+  {% endif %}
+
+  {% if is_claimant %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="revision" value="{{ item.revision }}">
+      {{ note_field.as_field_group }}
+      <button type="submit" name="action" value="note">Save note</button>
+    </form>
+    <form class="run-actions" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="revision" value="{{ item.revision }}">
+      <button type="submit" name="action" value="release">Release item</button>
+    </form>
+  {% elif role and not item.claimed_by_id %}
+    <form class="run-actions" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="revision" value="{{ item.revision }}">
+      <button type="submit" name="action" value="claim">Claim item</button>
+    </form>
+  {% elif user.is_authenticated and not role %}
+    <p><a href="{{ list_url }}">Join the work list</a> to claim items.</p>
+  {% endif %}
+{% endblock %}

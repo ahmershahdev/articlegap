@@ -122,6 +122,15 @@ class WorkItem(models.Model):
         WorkList, on_delete=models.CASCADE, related_name="items"
     )
     gap = models.ForeignKey(GapItem, on_delete=models.PROTECT)
+    claimed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="claimed_work_items",
+    )
+    note = models.CharField(max_length=1000, blank=True)
+    revision = models.PositiveBigIntegerField(default=0)
 
     class Meta:
         constraints = [
