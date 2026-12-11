@@ -49,6 +49,15 @@ class UnsupportedLanguage(ValueError):
     pass
 
 
+def normalize_target_language(language: str) -> str:
+    code = language.strip().lower()
+    if code == "en" or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", code):
+        raise UnsupportedLanguage(
+            f"Use a target Wikipedia language code such as 'ur', got {language!r}."
+        )
+    return code
+
+
 class EnglishWikipedia:
     def __init__(self, api: ActionAPI) -> None:
         self._api = api
@@ -113,12 +122,7 @@ class EnglishWikipedia:
         }
 
     def target_language(self, language: str) -> str:
-        code = language.strip().lower()
-        if code == "en" or not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", code):
-            raise UnsupportedLanguage(
-                f"Use a target Wikipedia language code such as 'ur', got {language!r}."
-            )
-
+        code = normalize_target_language(language)
         for response in self._api.iter_query(
             {"meta": "siteinfo", "siprop": "interwikimap", "sifilteriw": "local"}
         ):

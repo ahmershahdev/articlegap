@@ -80,6 +80,8 @@ in English and Urdu. The suite uses a temporary database and blocks requests out
 For web runs, leave a worker running in a second terminal with `uv run --locked python manage.py process_gap_runs`.
 Open `http://127.0.0.1:8000/` and submit a run to get its status URL. Use the project's exact WP1 name, with spaces
 or underscores, and a target Wikipedia code such as `ur`. Save the status URL to reopen the results later.
+The web form allows three new runs per client address or twelve per signed-in account in each 15-minute window.
+You can still open saved runs while the form is rate-limited.
 Topic filters use exact visible English Wikipedia category names. Length is measured in bytes. Start a new run to
 collect length and category data for a project whose saved results predate the filters.
 

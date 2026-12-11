@@ -19,13 +19,14 @@ from .exports import csv_rows, json_rows, wikitext_rows
 from .filters import filter_items
 from .models import GapItem, GapRun, RunPhase, RunStatus
 from .ranking import DEFAULT_WEIGHTS, ScoreWeights
+from .run_creation import RunCreationLimited, enqueue_web_run
 from .runs import (
     TRANSITIONS,
     change_run_status,
-    enqueue_run,
     saved_items,
     saved_results,
 )
+from .sources.wikipedia import UnsupportedLanguage, normalize_target_language
 
 EXPORT_LABELS = {
     "csv": _("Download CSV"),
@@ -35,6 +36,7 @@ EXPORT_LABELS = {
 
 
 class GapSearchForm(forms.Form):
+    website = forms.CharField(required=False, strip=False, widget=forms.HiddenInput)
     project = forms.CharField(
         label=_("WikiProject"),
         max_length=255,
@@ -68,8 +70,18 @@ class GapSearchForm(forms.Form):
         initial=DEFAULT_WEIGHTS.pageviews,
     )
 
+    def clean_language(self) -> str:
+        try:
+            return normalize_target_language(self.cleaned_data["language"])
+        except UnsupportedLanguage as error:
+            raise forms.ValidationError(
+                _("Use a target Wikipedia language code such as 'ur'.")
+            ) from error
+
     def clean(self) -> dict[str, Any]:
         cleaned = self.cleaned_data
+        if cleaned.get("website"):
+            raise forms.ValidationError(_("The run could not be queued."))
         if self.errors:
             return cleaned
         supplied = {
@@ -88,20 +100,34 @@ class GapSearchForm(forms.Form):
 def gap_search(request: HttpRequest) -> HttpResponse:
     form = GapSearchForm()
     status = 200
+    retry_after = None
     if request.method == "POST":
         form = GapSearchForm(request.POST)
         status = 400
         if form.is_valid():
-            run = enqueue_run(
-                form.cleaned_data["project"],
-                form.cleaned_data["language"],
-                form.cleaned_data["weights"],
-            )
-            return redirect("gap-run", run_id=run.pk)
+            try:
+                run = enqueue_web_run(
+                    request,
+                    form.cleaned_data["project"],
+                    form.cleaned_data["language"],
+                    form.cleaned_data["weights"],
+                )
+            except RunCreationLimited as error:
+                status = 429
+                retry_after = error.retry_after
+                form.add_error(
+                    None, _("Too many runs. Wait a few minutes and try again.")
+                )
+            else:
+                return redirect("gap-run", run_id=run.pk)
 
-    return render(
+    response = render(
         request, "gaps/search.html", {"form": form, "results": None}, status=status
     )
+    if retry_after is not None:
+        response["Retry-After"] = str(retry_after)
+        response["Cache-Control"] = "no-store"
+    return response
 
 
 @require_http_methods(["GET", "POST"])
