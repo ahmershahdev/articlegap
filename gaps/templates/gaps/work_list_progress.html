@@ -1,6 +1,11 @@
 {% extends "gaps/base.html" %}
 {% load i18n %}
 {% block title %}{% blocktranslate with name=work_list.name %}Progress for {{ name }}{% endblocktranslate %}{% endblock %}
+{% block breadcrumbs %}
+  {% translate "Work list progress" as current %}
+  {% url 'work-list-detail' work_list.pk as list_url %}
+  {% include "site/breadcrumbs.html" with current=current parent_name=work_list.name parent_url=list_url %}
+{% endblock %}
 {% block heading %}<h1>{% translate "Work list progress" %}</h1>{% endblock %}
 {% block content %}
   <p><a href="{% url 'work-list-detail' work_list.pk %}">{% blocktranslate with name=work_list.name %}Back to {{ name }}{% endblocktranslate %}</a></p>

@@ -287,6 +287,12 @@ td small { display: block; color: var(--muted); }
 .cdx-table__table__sort-button { color: var(--ink); }
 .site-footer { border-block-start: 1px solid var(--line); margin-block-start: auto; }
 .footer-inner { justify-content: space-between; padding-block: 1.25rem; color: var(--muted); font-size: .9rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; }
+.breadcrumbs { margin-block-end: 1rem; color: var(--muted); font-size: .91rem; }
+.breadcrumbs ol { margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .78rem; list-style: none; }
+.breadcrumbs li { overflow-wrap: anywhere; }
+.breadcrumbs li + li::before { content: ""; display: inline-block; inline-size: .4rem; block-size: .4rem; border: solid var(--field-line); border-width: 1px 1px 0 0; margin-inline-end: .72rem; transform: rotate(45deg); vertical-align: .14em; }
+[dir="rtl"] .breadcrumbs li + li::before { transform: rotate(-135deg); }
 
 @media (min-width: 40rem) {
   .search-fields { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }

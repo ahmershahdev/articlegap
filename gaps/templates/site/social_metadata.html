@@ -1,0 +1,55 @@
+{% load i18n static %}
+{% if public_home %}
+  {% translate "Wikipedia article gap finder" as site_title %}
+  {% translate "Find ranked gaps for an English WikiProject in another language edition of Wikipedia." as site_description %}
+  {% static 'site/social-card.png' as social_card %}
+  <meta name="description" content="{{ site_description }}">
+  <meta name="author" content="Ahmer Shah">
+  <link rel="canonical" href="{{ site_home }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ArticleGap">
+  <meta property="og:locale" content="{% if current_language == 'ur' %}ur_PK{% else %}en_US{% endif %}">
+  <meta property="og:title" content="ArticleGap · {{ site_title }}">
+  <meta property="og:description" content="{{ site_description }}">
+  <meta property="og:url" content="{{ site_home }}">
+  <meta property="og:image" content="{{ site_origin }}{{ social_card }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ArticleGap · {{ site_title }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "{{ site_home|escapejs }}#website",
+          "url": "{{ site_home|escapejs }}",
+          "name": "ArticleGap",
+          "inLanguage": ["en", "ur"],
+          "publisher": {"@id": "{{ maintainer_site|escapejs }}/#ahmer-shah"}
+        },
+        {
+          "@type": "WebApplication",
+          "url": "{{ site_home|escapejs }}",
+          "name": "ArticleGap",
+          "description": "{{ site_description|escapejs }}",
+          "applicationCategory": "ReferenceApplication",
+          "inLanguage": ["en", "ur"],
+          "isAccessibleForFree": true,
+          "image": "{{ site_origin|escapejs }}{{ social_card|escapejs }}",
+          "maintainer": {"@id": "{{ maintainer_site|escapejs }}/#ahmer-shah"}
+        },
+        {
+          "@type": "Person",
+          "@id": "{{ maintainer_site|escapejs }}/#ahmer-shah",
+          "name": "Ahmer Shah",
+          "url": "{{ maintainer_site|escapejs }}",
+          "email": "{{ maintainer_email|escapejs }}"
+        }
+      ]
+    }
+  </script>
+{% else %}
+  <meta name="robots" content="noindex">
+{% endif %}

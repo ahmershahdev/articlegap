@@ -1,6 +1,9 @@
 {% extends "gaps/base.html" %}
 {% load i18n %}
 {% block title %}{{ item.gap.title }}{% endblock %}
+{% block breadcrumbs %}
+  {% include "site/breadcrumbs.html" with current=item.gap.title parent_name=item.work_list.name parent_url=list_url %}
+{% endblock %}
 {% block heading %}<h1>{{ item.gap.title }}</h1>{% endblock %}
 {% block content %}
   <p><a href="{{ list_url }}">{% blocktranslate with name=item.work_list.name %}Back to {{ name }}{% endblocktranslate %}</a></p>

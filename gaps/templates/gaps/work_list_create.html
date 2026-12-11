@@ -1,6 +1,10 @@
 {% extends "gaps/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "Create a work list" %}{% endblock %}
+{% block breadcrumbs %}
+  {% translate "Create a work list" as current %}
+  {% include "site/breadcrumbs.html" with current=current parent_name=run.project parent_url=results_url %}
+{% endblock %}
 {% block heading %}<h1>{% translate "Create a work list" %}</h1>{% endblock %}
 {% block content %}
   <p><a href="{{ results_url }}">{% translate "Back to ranked gaps" %}</a></p>

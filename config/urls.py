@@ -3,6 +3,7 @@ from django.views.i18n import set_language
 
 from accounts.views import callback, sign_out, start_sign_in
 from config.health import health
+from config.metadata import favicon, robots, sitemap
 from gaps.micro_tasks import work_list_micro_tasks
 from gaps.progress import work_list_progress
 from gaps.views import gap_run, gap_run_export, gap_search
@@ -11,6 +12,9 @@ from gaps.work_lists import create_work_list, my_work_lists, work_list_detail
 
 urlpatterns = [
     path("", gap_search, name="gap-search"),
+    path("favicon.ico", favicon, name="favicon"),
+    path("robots.txt", robots, name="robots"),
+    path("sitemap.xml", sitemap, name="sitemap"),
     path("healthz/", health, name="health"),
     path("language/", set_language, name="set_language"),
     path("auth/wikimedia/sign-in/", start_sign_in, name="wikimedia-sign-in"),

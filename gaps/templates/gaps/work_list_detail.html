@@ -2,6 +2,10 @@
 {% load i18n %}
 {% block assets %}{% include "gaps/codex_assets.html" %}{% endblock %}
 {% block title %}{{ work_list.name }}{% endblock %}
+{% block breadcrumbs %}
+  {% url 'gap-run' work_list.run_id as run_url %}
+  {% include "site/breadcrumbs.html" with current=work_list.name parent_name=work_list.run.project parent_url=run_url %}
+{% endblock %}
 {% block heading %}<h1>{{ work_list.name }}</h1>{% endblock %}
 {% block content %}
   {% translate "an ArticleGap user" as fallback_organiser %}

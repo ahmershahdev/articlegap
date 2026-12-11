@@ -486,3 +486,15 @@ msgstr "تلاش قطار میں شامل نہیں ہو سکی۔"
 
 msgid "Too many runs. Wait a few minutes and try again."
 msgstr "تلاش کی حد پوری ہو گئی ہے۔ چند منٹ بعد دوبارہ کوشش کریں۔"
+
+msgid "Wikipedia article gap finder"
+msgstr "ویکیپیڈیا کے غیر موجود مضامین کی تلاش"
+
+msgid "Breadcrumbs"
+msgstr "صفحے کا راستہ"
+
+msgid "Maintained by"
+msgstr "نگہداشت"
+
+msgid "Support"
+msgstr "معاونت"

@@ -1,6 +1,10 @@
 {% extends "gaps/base.html" %}
 {% load i18n %}
 {% block title %}{% translate "My work lists" %}{% endblock %}
+{% block breadcrumbs %}
+  {% translate "My work lists" as current %}
+  {% include "site/breadcrumbs.html" with current=current %}
+{% endblock %}
 {% block heading %}<h1>{% translate "My work lists" %}</h1>{% endblock %}
 {% block content %}
   <p><a href="{% url 'gap-search' %}">{% translate "Find article gaps" %}</a></p>

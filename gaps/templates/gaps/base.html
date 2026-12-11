@@ -7,7 +7,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f4e9">
-  <title>{% block title %}ArticleGap{% endblock %}</title>
+  <title>{% block title %}{% translate "Wikipedia article gap finder" %}{% endblock %} · ArticleGap</title>
+  {% include "site/social_metadata.html" %}
   <link rel="icon" href="{% static 'site/favicon.ico' %}" sizes="any">
   <link rel="stylesheet" href="{% static 'site/theme.css' %}">
   {% block assets %}{% endblock %}
@@ -45,6 +46,7 @@
     </div>
   </header>
   <main id="main-content" class="frame {% block main_class %}{% endblock %}" tabindex="-1">
+    {% block breadcrumbs %}{% endblock %}
     <div class="page-intro">
       {% block heading %}<h1>ArticleGap</h1>{% endblock %}
     </div>
@@ -52,8 +54,11 @@
   </main>
   <footer class="site-footer">
     <div class="frame footer-inner">
-      <span lang="en" dir="ltr">ArticleGap</span>
-      <a href="https://github.com/ahmershahdev/articlegap" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+      <span>{% translate "Maintained by" %} <a href="{{ maintainer_site }}" lang="en" dir="ltr">Ahmer Shah</a></span>
+      <div class="footer-links">
+        <a href="mailto:{{ maintainer_email }}">{% translate "Support" %}</a>
+        <a href="https://github.com/ahmershahdev/articlegap" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </footer>
 </body>
