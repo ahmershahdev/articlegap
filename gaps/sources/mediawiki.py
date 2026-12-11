@@ -1,22 +1,24 @@
 import json
 from collections.abc import Callable, Iterable, Iterator, Mapping
-from dataclasses import dataclass
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from http.client import HTTPException
 from itertools import batched
 from time import sleep
 from typing import Protocol, cast
-from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request
+
+from .http import (
+    MAX_RETRY_DELAY,
+    RETRYABLE_HTTP_STATUSES,
+    USER_AGENT,
+    HTTPResponse,
+    retry_after_seconds,
+    send,
+)
 
 ENGLISH_WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
-USER_AGENT = "ArticleGap/0.1.0 (https://github.com/ahmershahdev/articlegap)"
 TITLE_BATCH_SIZE = 50
 MAX_GET_URL_LENGTH = 7000
-MAX_RETRY_DELAY = 60
-RETRYABLE_HTTP_STATUSES = {408, 429, 500, 502, 503, 504}
 RETRYABLE_API_CODES = {"maxlag", "ratelimited"}
 QUERY_DEFAULTS = {
     "action": "query",
@@ -59,32 +61,12 @@ class MediaWikiHTTPError(MediaWikiError):
         super().__init__(f"MediaWiki returned HTTP {status}.")
 
 
-@dataclass(frozen=True)
-class HTTPResponse:
-    status: int
-    body: bytes = b""
-    retry_after: str | None = None
-
-
-def _send(request: Request, timeout: float) -> HTTPResponse:
-    try:
-        with urlopen(request, timeout=timeout) as response:
-            return HTTPResponse(
-                response.status, response.read(), response.headers.get("Retry-After")
-            )
-    except HTTPError as error:
-        with error:
-            return HTTPResponse(
-                error.code, retry_after=error.headers.get("Retry-After")
-            )
-
-
 class MediaWikiClient:
     def __init__(
         self,
         endpoint: str = ENGLISH_WIKIPEDIA_API,
         *,
-        transport: Callable[[Request, float], HTTPResponse] = _send,
+        transport: Callable[[Request, float], HTTPResponse] = send,
         wait: Callable[[float], None] = sleep,
     ) -> None:
         url = urlsplit(endpoint)
@@ -170,7 +152,7 @@ class MediaWikiClient:
             if attempt == 3:
                 raise failure
             delay = max(
-                2 ** (attempt - 1), minimum_delay, _retry_after_seconds(retry_after)
+                2 ** (attempt - 1), minimum_delay, retry_after_seconds(retry_after)
             )
             if delay > MAX_RETRY_DELAY:
                 raise failure
@@ -219,19 +201,3 @@ def _api_error(error: object) -> MediaWikiAPIError:
         if isinstance(code, str) and isinstance(info, str):
             return MediaWikiAPIError(code, info)
     raise MediaWikiError("MediaWiki returned an invalid API error.")
-
-
-def _retry_after_seconds(value: str | None) -> float:
-    if not value:
-        return 0
-    value = value.strip()
-    try:
-        return int(value)
-    except ValueError:
-        try:
-            retry_time = parsedate_to_datetime(value)
-        except TypeError, ValueError, OverflowError:
-            return 0
-        if retry_time.tzinfo is None:
-            retry_time = retry_time.replace(tzinfo=UTC)
-        return (retry_time - datetime.now(UTC)).total_seconds()

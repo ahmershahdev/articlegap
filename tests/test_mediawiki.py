@@ -8,10 +8,10 @@ from urllib.request import Request
 
 import pytest
 
-from gaps.sources import mediawiki
+from gaps.sources import http
+from gaps.sources.http import HTTPResponse
 from gaps.sources.mediawiki import (
     ActionAPI,
-    HTTPResponse,
     MediaWikiAPIError,
     MediaWikiClient,
     MediaWikiError,
@@ -272,8 +272,8 @@ def test_http_transport_preserves_retry_after_and_closes_response(
             )
         return reply
 
-    monkeypatch.setattr(mediawiki, "urlopen", fake_urlopen)
-    result = mediawiki._send(Request("https://en.wikipedia.org/w/api.php"), 15)
+    monkeypatch.setattr(http, "urlopen", fake_urlopen)
+    result = http.send(Request("https://en.wikipedia.org/w/api.php"), 15)
 
     assert result == HTTPResponse(
         status, b'{"query": {}}' if status == 200 else b"", "9"
