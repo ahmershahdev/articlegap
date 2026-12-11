@@ -1,5 +1,6 @@
 from time import sleep
 
+from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import OperationalError, close_old_connections
 
@@ -15,6 +16,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--watch", action="store_true", help="Repeat each hour.")
+        parser.add_argument(
+            "--with-progress",
+            action="store_true",
+            help="Collect word estimates after each check.",
+        )
 
     def handle(self, *args: object, **options: object) -> None:
         wikipedia = EnglishWikipedia(MediaWikiClient())
@@ -24,7 +30,13 @@ class Command(BaseCommand):
                 try:
                     detected = detect_publications(wikipedia)
                     self.stdout.write(f"Marked {detected} work items as published.")
-                except (MediaWikiError, OperationalError) as error:
+                    if options["with_progress"]:
+                        call_command(
+                            "collect_work_progress",
+                            stdout=self.stdout,
+                            stderr=self.stderr,
+                        )
+                except (MediaWikiError, OperationalError, CommandError) as error:
                     message = f"Publication check stopped: {error}"
                     if not options["watch"]:
                         raise CommandError(message) from error

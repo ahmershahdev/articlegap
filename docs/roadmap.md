@@ -34,7 +34,7 @@ Target: 2027-03-14. An organiser turns a run into a list and a group works throu
 - [x] Create a work list from a run; share link; roles for organiser and editor
 - [x] Claim, release and note an item; two people cannot claim the same item
 - [x] Detect publication from the interlanguage link and mark the item done
-- [ ] Progress page: claimed, published, words added, per editor and per week
+- [x] Progress page: claimed, published, words added, per editor and per week
 - [ ] Micro-task export: small tasks such as a lead paragraph or an infobox
 
 ## M4 Interface, Urdu and Toolforge launch

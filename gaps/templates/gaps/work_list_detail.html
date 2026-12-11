@@ -4,6 +4,7 @@
 {% block content %}
   <p><a href="{% url 'gap-run' work_list.run_id %}">Source run</a> &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}</p>
   <p>Organised by {{ work_list.organiser.wikimedia_username|default:"an ArticleGap user" }}.</p>
+  <p><a href="{% url 'work-list-progress' work_list.pk %}">View progress</a></p>
   <label for="share-url">Share link</label>
   <input id="share-url" type="url" value="{{ share_url }}" readonly aria-describedby="share-hint">
   <p class="hint" id="share-hint">Anyone with this link can view the list.</p>

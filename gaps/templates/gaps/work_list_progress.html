@@ -1,0 +1,91 @@
+{% extends "gaps/base.html" %}
+{% block title %}Progress for {{ work_list.name }}{% endblock %}
+{% block heading %}<h1>Work list progress</h1>{% endblock %}
+{% block content %}
+  <p><a href="{% url 'work-list-detail' work_list.pk %}">Back to {{ work_list.name }}</a></p>
+  <section aria-labelledby="progress-heading">
+    <h2 id="progress-heading">Current status</h2>
+    <ul>
+      <li>{{ summary.total }} work item{{ summary.total|pluralize }}</li>
+      <li>{{ summary.claimed }} currently claimed</li>
+      <li>{{ summary.published }} published</li>
+      <li>{{ words }} estimated words added</li>
+    </ul>
+    {% if summary.published %}
+      <p>{{ summary.collected }} of {{ summary.published }} published items checked for word estimates.</p>
+    {% endif %}
+  </section>
+
+  {% if editors %}
+    <p>Recorded claims include each successful claim since progress tracking began. Publications count when ArticleGap detects the target link and are credited to the claimant at detection. Word estimates credit the public revision author for positive changes in rendered article text through detection.</p>
+    <section aria-labelledby="editor-heading">
+      <h2 id="editor-heading">By editor</h2>
+      <div class="table-wrap" role="region" aria-labelledby="editor-heading" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Editor</th>
+              <th scope="col">Active claims</th>
+              <th scope="col">Recorded claims</th>
+              <th scope="col">Published</th>
+              <th scope="col">Words added (est.)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for editor in editors %}
+              <tr>
+                <th scope="row">{{ editor.name }}</th>
+                <td>{{ editor.counts.active }}</td>
+                <td>{{ editor.counts.claims }}</td>
+                <td>{{ editor.counts.published }}</td>
+                <td>{{ editor.counts.words }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if weeks %}
+    <section aria-labelledby="week-heading">
+      <h2 id="week-heading">By week</h2>
+      <p>Weeks begin on Monday in UTC.</p>
+      {% for week in weeks %}
+        <div class="table-wrap" role="region" aria-labelledby="week-{{ week.start|date:"Y-m-d" }}" tabindex="0">
+          <table class="weekly-progress">
+            <caption id="week-{{ week.start|date:"Y-m-d" }}">Week of {{ week.start|date:"Y-m-d" }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Editor</th>
+                <th scope="col">Claims</th>
+                <th scope="col">Published</th>
+                <th scope="col">Words added (est.)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for editor in week.editors %}
+                <tr>
+                  <th scope="row">{{ editor.name }}</th>
+                  <td>{{ editor.counts.claims }}</td>
+                  <td>{{ editor.counts.published }}</td>
+                  <td>{{ editor.counts.words }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Weekly total</th>
+                <td>{{ week.counts.claims }}</td>
+                <td>{{ week.counts.published }}</td>
+                <td>{{ week.counts.words }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      {% endfor %}
+    </section>
+  {% else %}
+    <p>No weekly activity has been recorded yet.</p>
+  {% endif %}
+{% endblock %}

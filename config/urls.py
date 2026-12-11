@@ -1,6 +1,7 @@
 from django.urls import path
 
 from accounts.views import callback, sign_out, start_sign_in
+from gaps.progress import work_list_progress
 from gaps.views import gap_run, gap_run_export, gap_search
 from gaps.work_items import work_item_detail
 from gaps.work_lists import create_work_list, my_work_lists, work_list_detail
@@ -21,6 +22,11 @@ urlpatterns = [
     ),
     path("work-lists/", my_work_lists, name="my-work-lists"),
     path("work-lists/<uuid:list_id>/", work_list_detail, name="work-list-detail"),
+    path(
+        "work-lists/<uuid:list_id>/progress/",
+        work_list_progress,
+        name="work-list-progress",
+    ),
     path(
         "work-lists/<uuid:list_id>/items/<int:item_id>/",
         work_item_detail,

@@ -33,7 +33,8 @@ share link can view the list, and signed-in visitors can join as editors. **My w
 or have joined. Organisers and editors can claim available items. The claimant can add a shared note or release the
 item. Notes stay on the work list after release and are visible to anyone with its share link. The publication
 worker marks an item published when English Wikipedia links to its target edition and saves the linked title and
-detection date.
+detection date. The progress page shows current claims and publications alongside weekly and per-editor activity.
+Words added are estimates from public revisions, and the page shows how many published items have been checked.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
@@ -73,8 +74,8 @@ Run `uv run --locked python manage.py check_publications` to check pending work 
 `check_publications --watch` in a separate worker to check immediately and repeat each hour. The checks use saved
 page IDs. Opening a work list displays the stored publication status.
 
-Run `uv run --locked python manage.py collect_work_progress` after the publication check to collect word estimates
-from public revisions of newly published work items.
+Add `--with-progress` to the publication worker command to collect word estimates after each check. To collect
+estimates separately, run `uv run --locked python manage.py collect_work_progress`.
 
 Weights default to 50 for importance, 30 for quality, and 20 for pageviews. Adjust them in the web form or with
 `--importance-weight`, `--quality-weight`, and `--pageviews-weight`. A pageview weight of zero skips those lookups.
