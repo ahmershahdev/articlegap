@@ -8,7 +8,7 @@ ArticleGap starts as a single Django application. The CLI and results page share
 | --- | --- |
 | `config/` | Django settings, URL routing and WSGI entry point. Development and tests use SQLite, with an in-memory database in tests. |
 | `gaps/sources/` | One client per Wikimedia service behind a typed interface. Adapters translate API responses into application data and own batching, continuation, timeouts, retries and request etiquette. Unit tests use fakes or fixtures. |
-| `gaps/` application services | Obtain assessments, resolve candidates and check target-language links. The command, web views and future background worker call these services. |
+| `gaps/` application services | Obtain assessments, resolve candidates and check target-language links. The foreground command and background worker use the same discovery and ranking code. |
 | `gaps/ranking.py` | Pure ranking functions that return each weighted contribution, total score, and rank. |
 | Django models | Store run inputs, ranked results and work-list state. Reopening a saved run reads its stored results. |
 
@@ -43,7 +43,9 @@ If Pageviews returns partial data, the score uses the observed total and the res
 
 ## Saved runs and work lists
 
-`Project` identifies an English WikiProject. `Article` identifies a canonical English page. A `GapRun` records the project, target language, timestamp, ranking parameters and progress. Its `GapItem` rows capture article identity, rank and score parts. When M2 moves runs into the background, persist progress at batch boundaries so retries can resume and write each run/article result once. Publish the completed ranking together so a reopened run sees one consistent result.
+`GapRun` stores the project identifier, target language, date window, weights, status and progress. A `GapItem` stores each canonical page and its assessment, Pageviews result, rank and score parts. The worker commits discovery as one checkpoint, saves each completed Pageviews lookup and publishes the entire ranking in one transaction. Reopening a completed run reads only the database.
+
+The web form queues runs and redirects to a saved status URL. `process_gap_runs` claims eligible rows with a five-minute lease and renews it before upstream requests and writes. A replacement worker can claim an expired lease. Canceling a queued or running row revokes the lease. Retry and resume requeue failed and canceled rows, respectively, with their saved parameters and checkpoints. An interrupted discovery phase restarts from the beginning. An interrupted Pageviews phase continues from the next unchecked article.
 
 In M3, a `WorkList` references a completed run and `WorkItem` tracks the editor and state for a selected article. Claims must be atomic. A publication check verifies the target-language link before marking an item published. M5 adds `Snapshot` for comparisons over time.
 

@@ -1,4 +1,5 @@
 from runpy import run_module
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from django.apps import apps
@@ -13,7 +14,11 @@ def test_django_project_passes_system_checks() -> None:
 
 
 def test_test_settings_use_an_in_memory_database() -> None:
-    assert settings.DATABASES["default"]["NAME"] == ":memory:"
+    name = str(settings.DATABASES["default"]["NAME"])
+    uri = urlsplit(name)
+    assert name == ":memory:" or (
+        uri.scheme == "file" and parse_qs(uri.query).get("mode") == ["memory"]
+    )
 
 
 @pytest.mark.parametrize(

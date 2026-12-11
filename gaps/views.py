@@ -1,16 +1,14 @@
 from typing import Any
+from uuid import UUID
 
 from django import forms
-from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .ranking import DEFAULT_WEIGHTS, RankedGap, ScoreWeights
-from .services import ranked_gaps_for
-from .sources.mediawiki import MediaWikiError
-from .sources.pageviews import PageviewsError
-from .sources.wikipedia import UnsupportedLanguage
-from .sources.wp1 import ProjectNotFound, WP1Error
+from .models import GapRun, RunStatus
+from .ranking import DEFAULT_WEIGHTS, ScoreWeights
+from .runs import TRANSITIONS, change_run_status, enqueue_run, saved_results
 
 
 class GapSearchForm(forms.Form):
@@ -66,30 +64,39 @@ class GapSearchForm(forms.Form):
 @require_http_methods(["GET", "POST"])
 def gap_search(request: HttpRequest) -> HttpResponse:
     form = GapSearchForm()
-    results: list[RankedGap] | None = None
     status = 200
     if request.method == "POST":
         form = GapSearchForm(request.POST)
         status = 400
         if form.is_valid():
-            try:
-                results = ranked_gaps_for(
-                    form.cleaned_data["project"],
-                    form.cleaned_data["language"],
-                    weights=form.cleaned_data["weights"],
-                )
-                status = 200
-            except UnsupportedLanguage as error:
-                form.add_error("language", str(error))
-            except (ValueError, ProjectNotFound) as error:
-                form.add_error("project", str(error))
-            except WP1Error, MediaWikiError, PageviewsError:
-                form.add_error(
-                    None,
-                    "Could not load assessments, language links or pageviews. Try again.",
-                )
-                status = 502
+            run = enqueue_run(
+                form.cleaned_data["project"],
+                form.cleaned_data["language"],
+                form.cleaned_data["weights"],
+            )
+            return redirect("gap-run", run_id=run.pk)
 
     return render(
-        request, "gaps/search.html", {"form": form, "results": results}, status=status
+        request, "gaps/search.html", {"form": form, "results": None}, status=status
+    )
+
+
+@require_http_methods(["GET", "POST"])
+def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
+    run = get_object_or_404(GapRun, pk=run_id)
+    status = 200
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        if action not in TRANSITIONS:
+            return HttpResponseBadRequest("Choose a supported run action.")
+        if change_run_status(run.pk, action):
+            return redirect("gap-run", run_id=run.pk)
+        run.refresh_from_db()
+        status = 409
+    results = list(saved_results(run)) if run.status == RunStatus.COMPLETED else None
+    return render(
+        request,
+        "gaps/search.html",
+        {"run": run, "results": results, "action_conflict": status == 409},
+        status=status,
     )

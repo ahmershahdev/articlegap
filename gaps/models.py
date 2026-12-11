@@ -1,0 +1,69 @@
+from uuid import uuid4
+
+from django.db import models
+from django.utils import timezone
+
+
+class RunStatus(models.TextChoices):
+    QUEUED = "queued", "Queued"
+    RUNNING = "running", "Running"
+    COMPLETED = "completed", "Completed"
+    FAILED = "failed", "Failed"
+    CANCELED = "canceled", "Canceled"
+
+
+class RunPhase(models.TextChoices):
+    DISCOVERY = "discovery", "Finding gaps"
+    PAGEVIEWS = "pageviews", "Checking pageviews"
+    RANKING = "ranking", "Ranking gaps"
+
+
+class GapRun(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    project = models.CharField(max_length=255)
+    language = models.CharField(max_length=32)
+    importance_weight = models.PositiveSmallIntegerField()
+    quality_weight = models.PositiveSmallIntegerField()
+    pageviews_weight = models.PositiveSmallIntegerField()
+    window_start = models.DateField()
+    window_end = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    queued_at = models.DateTimeField(default=timezone.now)
+    status = models.CharField(
+        max_length=12, choices=RunStatus, default=RunStatus.QUEUED
+    )
+    phase = models.CharField(
+        max_length=12, choices=RunPhase, default=RunPhase.DISCOVERY
+    )
+    candidate_count = models.PositiveIntegerField(default=0)
+    pageviews_checked = models.PositiveIntegerField(default=0)
+    lease_token = models.UUIDField(null=True)
+    lease_expires_at = models.DateTimeField(null=True)
+    error = models.TextField(blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("status", "queued_at"))]
+
+
+class GapItem(models.Model):
+    run = models.ForeignKey(GapRun, on_delete=models.CASCADE)
+    page_id = models.PositiveBigIntegerField()
+    title = models.CharField(max_length=255)
+    importance = models.CharField(max_length=255)
+    quality = models.CharField(max_length=255)
+    total_views = models.PositiveBigIntegerField(null=True)
+    observed_days = models.PositiveSmallIntegerField(null=True)
+    rank = models.PositiveIntegerField(null=True)
+    importance_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    quality_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    pageviews_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("run", "page_id"), name="gap_item_unique_page"
+            ),
+            models.UniqueConstraint(
+                fields=("run", "rank"), name="gap_item_unique_rank"
+            ),
+        ]

@@ -23,4 +23,5 @@ jobs:
       - run: uv run --locked --no-build ruff format --check .
       - run: uv run --locked --no-build mypy
       - run: uv run --locked --no-build python manage.py check
+      - run: uv run --locked --no-build python manage.py makemigrations --check --dry-run
       - run: uv run --locked --no-build pytest

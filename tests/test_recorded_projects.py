@@ -87,9 +87,12 @@ def test_ranks_recorded_projects(
         def iter_assessments(self, project: str) -> Iterator[Assessment]:
             return islice(client.iter_assessments(project), sample_size)
 
-    monkeypatch.setattr("gaps.services.WP1Client", RecordedAssessments)
     monkeypatch.setattr(
-        "gaps.services.MediaWikiClient", lambda: MediaWikiClient(transport=transport)
+        "gaps.services.WP1Client", lambda **options: RecordedAssessments()
+    )
+    monkeypatch.setattr(
+        "gaps.services.MediaWikiClient",
+        lambda **options: MediaWikiClient(transport=transport),
     )
 
     rows = ranked_gaps_for(project, "ur", weights=ScoreWeights(pageviews=0))
