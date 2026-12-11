@@ -4,6 +4,8 @@
 {% block assets %}
   {% if results %}{% include "gaps/codex_assets.html" %}{% endif %}
 {% endblock %}
+{% block title %}{% if run %}{{ run.project }} · {{ run.language }}{% else %}{% translate "Wikipedia article gap finder" %}{% endif %}{% endblock %}
+{% block breadcrumbs %}{% if run %}{% include "site/breadcrumbs.html" with current=run.project %}{% endif %}{% endblock %}
 {% block main_class %}{% if not run %}landing-grid{% endif %}{% endblock %}
 {% block heading %}
       {% if run %}

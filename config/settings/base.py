@@ -18,6 +18,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "config.metadata.search_indexing",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -32,6 +33,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.template.context_processors.request",
                 "accounts.views.sign_in_context",
+                "config.metadata.site_metadata",
             ],
         },
     },

@@ -1,18 +1,8 @@
+{% extends "gaps/base.html" %}
 {% load i18n %}
-<!doctype html>
-{% get_current_language as current_language %}
-{% get_current_language_bidi as is_rtl %}
-<html lang="{{ current_language }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% translate "Sign-in · ArticleGap" %}</title>
-</head>
-<body>
-  <main>
-    <h1>{% translate "ArticleGap sign-in" %}</h1>
-    <p>{{ message }}</p>
-    <a href="{% url 'gap-search' %}">{% translate "Return to ArticleGap" %}</a>
-  </main>
-</body>
-</html>
+{% block title %}{% translate "Sign in with Wikimedia" %}{% endblock %}
+{% block heading %}<h1>{% translate "ArticleGap sign-in" %}</h1>{% endblock %}
+{% block content %}
+  <p>{{ message }}</p>
+  <a href="{% url 'gap-search' %}">{% translate "Return to ArticleGap" %}</a>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load i18n %}
+<nav class="breadcrumbs" aria-label="{% translate 'Breadcrumbs' %}">
+  <ol>
+    <li><a href="{% url 'gap-search' %}">ArticleGap</a></li>
+    {% if parent_url %}<li><a href="{{ parent_url }}"><bdi>{{ parent_name }}</bdi></a></li>{% endif %}
+    <li aria-current="page"><bdi>{{ current }}</bdi></li>
+  </ol>
+</nav>
