@@ -1,5 +1,6 @@
 from os import environ
 
+from django.conf.global_settings import STORAGES as DEFAULT_STORAGES
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *
@@ -42,6 +43,12 @@ MIDDLEWARE = [
     "whitenoise.middleware.WhiteNoiseMiddleware",
     *MIDDLEWARE[1:],
 ]
+STORAGES = {
+    **DEFAULT_STORAGES,
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
 LANGUAGE_COOKIE_SECURE = True

@@ -61,6 +61,9 @@ def test_production_reads_host_and_database_settings(
     assert production["DATABASES"]["default"]["ENGINE"] == "django.db.backends.mysql"
     assert production["DATABASES"]["default"]["NAME"] == "fixture__articlegap"
     assert production["DATABASES"]["default"]["HOST"] == "tools.db.svc.wikimedia.cloud"
+    assert production["STORAGES"]["staticfiles"]["BACKEND"] == (
+        "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    )
     assert production["LANGUAGE_COOKIE_SECURE"]
     assert production.get("SECURE_PROXY_SSL_HEADER") == (
         ("HTTP_X_FORWARDED_PROTO", "https") if trust_proxy else None
