@@ -13,7 +13,11 @@ class WikipediaArticle:
     page_id: int
     title: str
     is_disambiguation: bool
-    has_target_link: bool
+    target_title: str | None
+
+    @property
+    def has_target_link(self) -> bool:
+        return self.target_title is not None
 
 
 @dataclass(frozen=True)
@@ -33,6 +37,12 @@ class ArticleSource(Protocol):
     def lookup(
         self, titles: Iterable[str], language: str
     ) -> dict[str, WikipediaArticle | None]: ...
+
+
+class PublicationSource(Protocol):
+    def publication_links(
+        self, page_ids: Iterable[int], language: str
+    ) -> dict[int, str]: ...
 
 
 class UnsupportedLanguage(ValueError):
@@ -165,12 +175,64 @@ class EnglishWikipedia:
                         article,
                         is_disambiguation=previous.is_disambiguation
                         or article.is_disambiguation,
-                        has_target_link=previous.has_target_link
-                        or article.has_target_link,
+                        target_title=previous.target_title or article.target_title,
                     )
                 pages[title] = article
 
         return {title: _resolved_article(title, aliases, pages) for title in requested}
+
+    def publication_links(
+        self, page_ids: Iterable[int], language: str
+    ) -> dict[int, str]:
+        wanted = dict.fromkeys(page_ids)
+        if not wanted:
+            return {}
+        if len(wanted) > QUERY_BATCH_SIZE or any(page_id < 1 for page_id in wanted):
+            raise ValueError("Request up to 50 valid English Wikipedia page IDs.")
+
+        params = {
+            "pageids": "|".join(map(str, wanted)),
+            "prop": "info|langlinks|pageprops",
+            "ppprop": "disambiguation",
+            "lllang": language,
+            "lllimit": "50",
+        }
+        seen: set[int] = set()
+        excluded: set[int] = set()
+        links: dict[int, str] = {}
+        for response in self._api.iter_query(params):
+            query = _object(response.get("query", {}), "publication query")
+            for row in _objects(query.get("pages", []), "pages"):
+                page_id = row.get("pageid")
+                if type(page_id) is not int or page_id not in wanted:
+                    raise MediaWikiError(
+                        "Wikipedia returned an unexpected page ID in the publication query."
+                    )
+                seen.add(page_id)
+                if row.get("missing") is True:
+                    excluded.add(page_id)
+                    continue
+                article = _article(row, _text(row, "title"), language)
+                if article is None or article.is_disambiguation:
+                    excluded.add(page_id)
+                elif article.target_title is not None:
+                    if (
+                        links.setdefault(page_id, article.target_title)
+                        != article.target_title
+                    ):
+                        raise MediaWikiError(
+                            f"Wikipedia returned conflicting language links for page {page_id}."
+                        )
+
+        if wanted.keys() - seen:
+            raise MediaWikiError(
+                "Wikipedia omitted a requested page in the publication query."
+            )
+        return {
+            page_id: title
+            for page_id, title in links.items()
+            if page_id not in excluded
+        }
 
 
 def _resolved_article(
@@ -204,7 +266,10 @@ def _article(row: QueryResponse, title: str, language: str) -> WikipediaArticle 
         page_id=page_id,
         title=title,
         is_disambiguation="disambiguation" in properties,
-        has_target_link=any(_text(link, "lang") == language for link in links),
+        target_title=next(
+            (_text(link, "title") for link in links if _text(link, "lang") == language),
+            None,
+        ),
     )
 
 

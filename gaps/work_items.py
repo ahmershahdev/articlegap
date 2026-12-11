@@ -27,7 +27,11 @@ class WorkItemActionForm(forms.Form):
 
 
 def _apply_action(item: WorkItem, user: User, form: WorkItemActionForm) -> bool:
-    items = WorkItem.objects.filter(pk=item.pk, revision=form.cleaned_data["revision"])
+    items = WorkItem.objects.filter(
+        pk=item.pk,
+        revision=form.cleaned_data["revision"],
+        publication_detected_at__isnull=True,
+    )
     next_revision = F("revision") + 1
     action = form.cleaned_data["action"]
     if action == "claim":
@@ -49,7 +53,7 @@ def _apply_action(item: WorkItem, user: User, form: WorkItemActionForm) -> bool:
 @require_http_methods(["GET", "POST", "HEAD"])
 def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpResponse:
     item = get_object_or_404(
-        WorkItem.objects.select_related("work_list", "gap", "claimed_by"),
+        WorkItem.objects.select_related("work_list__run", "gap", "claimed_by"),
         pk=item_id,
         work_list_id=list_id,
     )
@@ -73,7 +77,11 @@ def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpR
             status = 409
             item.refresh_from_db()
 
-    is_claimant = role is not None and item.claimed_by_id == user.pk
+    can_edit_note = (
+        item.publication_detected_at is None
+        and role is not None
+        and item.claimed_by_id == user.pk
+    )
     editing_note = request.POST.get("action") == "note"
     note_form = (
         form if editing_note else WorkItemActionForm(initial={"note": item.note})
@@ -84,9 +92,9 @@ def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpR
         {
             "item": item,
             "role": role,
-            "is_claimant": is_claimant,
+            "can_edit_note": can_edit_note,
             "note_field": note_form["note"],
-            "saved_note": item.note if not is_claimant or editing_note else "",
+            "saved_note": item.note if not can_edit_note or editing_note else "",
             "form": form,
             "conflict": status == 409,
             "list_url": reverse(

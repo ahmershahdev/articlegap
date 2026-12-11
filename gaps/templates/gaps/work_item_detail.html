@@ -4,7 +4,12 @@
 {% block content %}
   <p><a href="{{ list_url }}">Back to {{ item.work_list.name }}</a></p>
   <p><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">Read on English Wikipedia</a></p>
-  <p>{% include "gaps/work_item_status.html" %}</p>
+  <p>{% include "gaps/work_item_status.html" %}
+    {% if item.publication_detected_at %}&middot; Detected {{ item.publication_detected_at|date:"Y-m-d" }} UTC{% endif %}
+  </p>
+  {% if item.publication_detected_at %}
+    <p><a href="https://{{ item.work_list.run.language }}.wikipedia.org/wiki/{{ item.published_title|urlencode:"" }}">{{ item.published_title }}</a></p>
+  {% endif %}
 
   {% if conflict %}
     <p role="alert">The item changed or this action is unavailable. Review its current status and try again.</p>
@@ -18,7 +23,7 @@
     </section>
   {% endif %}
 
-  {% if is_claimant %}
+  {% if can_edit_note %}
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="revision" value="{{ item.revision }}">
@@ -30,13 +35,13 @@
       <input type="hidden" name="revision" value="{{ item.revision }}">
       <button type="submit" name="action" value="release">Release item</button>
     </form>
-  {% elif role and not item.claimed_by_id %}
+  {% elif role and not item.claimed_by_id and not item.publication_detected_at %}
     <form class="run-actions" method="post">
       {% csrf_token %}
       <input type="hidden" name="revision" value="{{ item.revision }}">
       <button type="submit" name="action" value="claim">Claim item</button>
     </form>
-  {% elif user.is_authenticated and not role %}
+  {% elif user.is_authenticated and not role and not item.publication_detected_at %}
     <p><a href="{{ list_url }}">Join the work list</a> to claim items.</p>
   {% endif %}
 {% endblock %}
