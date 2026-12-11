@@ -79,6 +79,23 @@ def complete(client: Client, state: str) -> int:
 
 
 @pytest.mark.django_db
+def test_loopback_http_callback_requires_local_settings(
+    client: Client, provider: Provider, settings: LazySettings
+) -> None:
+    settings.DEBUG = False
+    callback = "http://127.0.0.1:8780/auth/wikimedia/callback/"
+    settings.WIKIMEDIA_OAUTH_REDIRECT_URI = callback
+    assert client.post(reverse("wikimedia-sign-in")).status_code == 503
+
+    settings.WIKIMEDIA_OAUTH_ALLOW_LOOPBACK_HTTP = True
+    assert start(client)["redirect_uri"] == [callback]
+    assert provider.requests == []
+
+    settings.WIKIMEDIA_OAUTH_REDIRECT_URI = "http://articlegap.example/callback/"
+    assert client.post(reverse("wikimedia-sign-in")).status_code == 503
+
+
+@pytest.mark.django_db
 def test_identity_only_sign_in_and_csrf_protected_sign_out(provider: Provider) -> None:
     client = Client(enforce_csrf_checks=True)
     home = client.get(reverse("gap-search"))

@@ -26,7 +26,7 @@ testpaths = ["tests"]
 select = ["E4", "E7", "E9", "F", "I", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
-"config/settings/{development,production,test}.py" = ["F403"]
+"config/settings/{development,local_docker,production,test}.py" = ["F403"]
 
 [tool.mypy]
 files = ["manage.py", "accounts", "config", "gaps", "tests"]

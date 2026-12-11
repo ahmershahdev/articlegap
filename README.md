@@ -123,6 +123,8 @@ Run creation counters live in a separate `RunCreationQuota` table, keyed by acto
 
 ## Local development
 
+To run the web application and worker against MariaDB, use the [Docker Compose quick start](docs/docker.md).
+
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.
 
 ```sh

@@ -41,7 +41,7 @@ def _client() -> WikimediaOAuth | None:
     if not hostname or url.username is not None or url.query or url.fragment:
         return None
     local = (
-        settings.DEBUG
+        (settings.DEBUG or settings.WIKIMEDIA_OAUTH_ALLOW_LOOPBACK_HTTP)
         and url.scheme == "http"
         and hostname in {"localhost", "127.0.0.1", "::1"}
     )
