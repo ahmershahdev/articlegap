@@ -116,6 +116,7 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
         status = 409
     results = None
     filters = None
+    work_list_url = None
     export_links: list[tuple[str, str]] = []
     if run.status == RunStatus.COMPLETED:
         filters, items = filter_items(saved_items(run), request.GET)
@@ -123,6 +124,10 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
             status = 400
         else:
             results = list(saved_results(run, items=items))
+            if results:
+                work_list_url = reverse(
+                    "work-list-create", args=[run.pk], query=request.GET
+                )
             export_links = [
                 (
                     label,
@@ -143,6 +148,7 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
             "results": results,
             "filters": filters,
             "export_links": export_links,
+            "work_list_url": work_list_url,
             "metadata_checked": metadata_checked,
             "action_conflict": status == 409,
         },

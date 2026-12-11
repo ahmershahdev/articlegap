@@ -27,7 +27,10 @@ resolves redirects, skips disambiguation pages, and keeps assessed lists eligibl
 Saved results can be filtered by importance, quality class, minimum views, English article length, and topic category.
 Download the filtered rows as CSV or JSON, or open the wikitext table to copy into a wiki page.
 The [large-project benchmark](docs/performance.md) records runtime, API request counts, and how to reproduce the run.
-M3 adds Wikimedia sign-in using an identity-only OAuth consumer.
+M3 adds Wikimedia sign-in using an identity-only OAuth consumer. From a completed run, apply any filters and choose
+**Create a work list** to save the matching articles in rank order. The creator is the organiser. Anyone with the
+share link can view the list, and signed-in visitors can join as editors. **My work lists** shows lists you organise
+or have joined.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |

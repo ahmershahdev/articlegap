@@ -52,7 +52,9 @@ The worker stores article length in bytes and visible English Wikipedia category
 
 Completed runs stream CSV, JSON and wikitext from the same filtered query as the results page. The exports keep saved rank, assessment labels, length, view coverage and the score breakdown. JSON also includes the run's project, target language, date window and weights. CSV treats formula-like text as a literal, and the wikitext table escapes title and assessment text before linking to English Wikipedia. [CSV output in Django](https://docs.djangoproject.com/en/6.1/howto/outputting-csv/) · [MediaWiki tables](https://www.mediawiki.org/wiki/Help:Tables)
 
-In M3, a `WorkList` references a completed run and `WorkItem` tracks the editor and state for a selected article. Claims must be atomic. A publication check verifies the target-language link before marking an item published. M5 adds `Snapshot` for comparisons over time.
+A work list references a completed run. Creating it stores work items for the selected ranked gaps together in one transaction. The selected gaps are the saved results matching the organiser's current filters. A UUID provides a share URL that anyone with the link can open. The creator owns the list as organiser. Signed-in visitors can join as editors, with one membership per account and list. These roles are scoped to each list. The personal index shows lists the account owns or has joined. These pages use saved data without calling Wikimedia.
+
+The next M3 items add atomic claims and publication checks. M5 adds snapshots for comparisons over time.
 
 ## Wikimedia sign-in
 

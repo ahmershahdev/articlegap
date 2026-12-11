@@ -267,3 +267,31 @@ def test_sign_in_is_hidden_without_valid_configuration(settings: LazySettings) -
     client = Client()
     assert b"Sign in with Wikimedia" not in client.get(reverse("gap-search")).content
     assert client.post(reverse("wikimedia-sign-in")).status_code == 503
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("destination", "expected"),
+    [
+        ("/work-lists/abc/?page=2", "/work-lists/abc/?page=2"),
+        (
+            "/runs/abc/work-lists/new/?importance=High",
+            "/runs/abc/work-lists/new/?importance=High",
+        ),
+        ("//example.org/work-lists/", "/"),
+        ("https://example.org/work-lists/", "/"),
+        ("/\\example.org/work-lists/", "/"),
+    ],
+)
+def test_sign_in_redirects_only_to_local_paths(
+    provider: Provider, destination: str, expected: str
+) -> None:
+    client = Client()
+    response = client.post(reverse("wikimedia-sign-in"), {"next": destination})
+    state = parse_qs(urlsplit(response.headers["Location"]).query)["state"][0]
+    callback = client.get(
+        reverse("wikimedia-callback"),
+        {"code": "example-code", "state": state, "next": "//example.org/"},
+    )
+    assert callback.status_code == 302
+    assert callback.headers["Location"] == expected

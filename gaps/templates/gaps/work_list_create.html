@@ -1,0 +1,25 @@
+{% extends "gaps/base.html" %}
+{% block title %}Create a work list{% endblock %}
+{% block heading %}<h1>Create a work list</h1>{% endblock %}
+{% block content %}
+  <p><a href="{{ results_url }}">Back to ranked gaps</a></p>
+  <p>{{ run.project }} &middot; {{ run.language }}</p>
+  {% if filter_errors %}
+    <p>Correct the filters on the results page before creating a work list.</p>
+  {% elif not count %}
+    <p>No articles match this selection.</p>
+  {% else %}
+    <p>The list will contain {{ count }} article{{ count|pluralize }} from these results. Anyone with the share link can view it.</p>
+    {% if user.is_authenticated %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.name.as_field_group }}
+        <button type="submit">Create work list</button>
+      </form>
+    {% elif wikimedia_sign_in_enabled %}
+      <p>Sign in with Wikimedia to create the list.</p>
+    {% else %}
+      <p>Wikimedia sign-in is currently unavailable.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
