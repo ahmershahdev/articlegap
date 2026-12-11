@@ -82,10 +82,7 @@ def test_batches_titles_and_finishes_continuation_before_the_next_batch() -> Non
     request = transport.requests[0]
     assert request.get_method() == "GET"
     assert request.full_url.startswith("https://en.wikipedia.org/w/api.php?")
-    assert (
-        request.get_header("User-agent")
-        == "ArticleGap/0.1.0 (https://github.com/ahmershahdev/articlegap)"
-    )
+    assert request.get_header("User-agent") == http.USER_AGENT
 
 
 def test_uses_read_only_post_for_long_title_batches() -> None:

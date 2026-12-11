@@ -12,7 +12,7 @@
 4. Check promising candidates on both Wikipedias. A missing language link may reflect an unlinked article,
    a title or scope difference, or an actual gap. Keep the final editorial decision with the group.
 
-Download the result set in CSV, JSON, or wikitext. **View gap history** compares aggregate counts for the
+Download the result set in CSV, JSON, or wikitext. **Gap history** compares aggregate counts for the
 same project and target across completed runs. Interpret a change alongside the assessed scope.
 
 ## Set up the work list
