@@ -27,6 +27,7 @@ resolves redirects, skips disambiguation pages, and keeps assessed lists eligibl
 Saved results can be filtered by importance, quality class, minimum views, English article length, and topic category.
 Download the filtered rows as CSV or JSON, or open the wikitext table to copy into a wiki page.
 The [large-project benchmark](docs/performance.md) records runtime, API request counts, and how to reproduce the run.
+M3 adds Wikimedia sign-in using an identity-only OAuth consumer.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
@@ -78,6 +79,15 @@ uv run --locked pytest
 `manage.py` defaults to development settings. Pytest loads the test settings and blocks network sockets. The WSGI
 entry point defaults to production settings, which require `ARTICLEGAP_SECRET_KEY` and a comma-separated list of
 hostnames in `ARTICLEGAP_ALLOWED_HOSTS`. Production database and hosting setup are part of the Toolforge milestone.
+
+### Wikimedia sign-in
+
+Set `ARTICLEGAP_WIKIMEDIA_CLIENT_ID`, `ARTICLEGAP_WIKIMEDIA_CLIENT_SECRET`, and `ARTICLEGAP_WIKIMEDIA_REDIRECT_URI`
+in the server environment to enable sign-in. Use a confidential Wikimedia OAuth 2.0 authorization code consumer
+with the identity-only `mwoauth-authonly` grant. Register the exact HTTPS callback URL ending in
+`/auth/wikimedia/callback/`. Local Django debug mode also accepts a loopback HTTP callback. The app stores the
+public username and central account ID for sign-in. Live Toolforge consumer registration is part of M4.
+[Wikimedia app guidelines](https://meta.wikimedia.org/wiki/OAuth_app_guidelines)
 
 Use a branch and open a PR for each roadmap item. Keep commits focused, and squash-merge after CI passes and review
 threads are resolved. See [AGENTS.md](AGENTS.md) for the change rules.

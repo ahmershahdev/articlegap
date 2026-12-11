@@ -9,7 +9,7 @@ from http.client import HTTPException
 from time import monotonic, sleep
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 USER_AGENT = "ArticleGap/0.1.0 (https://github.com/ahmershahdev/articlegap)"
 MAX_RETRY_DELAY = 60
@@ -55,11 +55,19 @@ def count_requests(*, minimum_interval: float = 0) -> Iterator[Counter[str]]:
         _active_count.reset(token)
 
 
-def send(request: Request, timeout: float) -> HTTPResponse:
+class _NoRedirects(HTTPRedirectHandler):
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+def send(
+    request: Request, timeout: float, *, follow_redirects: bool = True
+) -> HTTPResponse:
     if (count := _active_count.get()) is not None:
         count.record(request)
+    open_request = urlopen if follow_redirects else build_opener(_NoRedirects()).open
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with open_request(request, timeout=timeout) as response:
             return HTTPResponse(
                 response.status, response.read(), response.headers.get("Retry-After")
             )

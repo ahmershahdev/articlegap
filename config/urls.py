@@ -1,9 +1,13 @@
 from django.urls import path
 
+from accounts.views import callback, sign_out, start_sign_in
 from gaps.views import gap_run, gap_run_export, gap_search
 
 urlpatterns = [
     path("", gap_search, name="gap-search"),
+    path("auth/wikimedia/sign-in/", start_sign_in, name="wikimedia-sign-in"),
+    path("auth/wikimedia/callback/", callback, name="wikimedia-callback"),
+    path("auth/sign-out/", sign_out, name="sign-out"),
     path("runs/<uuid:run_id>/", gap_run, name="gap-run"),
     path(
         "runs/<uuid:run_id>/export/<str:format_name>/",

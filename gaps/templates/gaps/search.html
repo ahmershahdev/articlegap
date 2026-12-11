@@ -64,6 +64,18 @@
     <header>
       <h1>ArticleGap</h1>
       <p>Find ranked gaps for an English WikiProject in another language edition of Wikipedia.</p>
+      {% if user.is_authenticated %}
+        <form class="run-actions" method="post" action="{% url 'sign-out' %}">
+          {% csrf_token %}
+          <span>{{ user.wikimedia_username|default:user.username }}</span>
+          <button type="submit">Sign out</button>
+        </form>
+      {% elif wikimedia_sign_in_enabled %}
+        <form class="run-actions" method="post" action="{% url 'wikimedia-sign-in' %}">
+          {% csrf_token %}
+          <button type="submit">Sign in with Wikimedia</button>
+        </form>
+      {% endif %}
     </header>
     {% if run %}
       <p><a href="{% url 'gap-search' %}">New run</a></p>
