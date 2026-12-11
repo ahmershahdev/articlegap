@@ -31,19 +31,20 @@
     @media (min-width: 42rem) {
       .search-fields { grid-template-columns: 2fr 1fr; }
       .weight-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .filter-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
     legend { padding: 0; font-weight: 700; }
     .hint { color: #3c515d; margin: .25rem 0 .75rem; font-size: .9rem; }
     label { display: block; margin-bottom: .25rem; font-weight: 650; }
-    input, button {
+    input, select, button {
       box-sizing: border-box;
       min-height: 2.75rem;
       border-radius: .25rem;
       padding: .45rem .75rem;
       font: inherit;
     }
-    input { width: 100%; border: 1px solid #627782; background: #fff; }
+    input, select { width: 100%; border: 1px solid #627782; background: #fff; }
     button { justify-self: start; border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
     button:hover { background: #0a3e36; }
     :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }
@@ -68,7 +69,9 @@
       <section aria-labelledby="run-heading">
         <h2 id="run-heading">{{ run.project }} · {{ run.language }}</h2>
         <p><strong>{{ run.get_status_display }}</strong>{% if run.status == 'running' %} · {{ run.get_phase_display }}{% endif %}</p>
-        {% if run.phase == 'pageviews' %}
+        {% if run.phase == 'metadata' %}
+          <p>{{ metadata_checked }} of {{ run.candidate_count }} articles checked for length and categories</p>
+        {% elif run.phase == 'pageviews' %}
           <p>{{ run.pageviews_checked }} of {{ run.candidate_count }} articles checked for pageviews</p>
         {% endif %}
         {% if run.error %}<p>{{ run.error }}</p>{% endif %}
@@ -107,6 +110,21 @@
       <button type="submit">Start run</button>
     </form>
     {% endif %}
+    {% if filters %}
+      <section aria-labelledby="filters-heading">
+        <h2 id="filters-heading">Filter results</h2>
+        <form method="get" action="{% url 'gap-run' run.id %}">
+          {{ filters.non_field_errors }}
+          <div class="fields filter-fields">
+            {% for field in filters %}<div>{{ field.as_field_group }}</div>{% endfor %}
+          </div>
+          <div class="run-actions">
+            <button type="submit">Apply filters</button>
+            <a href="{% url 'gap-run' run.id %}">Clear filters</a>
+          </div>
+        </form>
+      </section>
+    {% endif %}
     {% if results is not None %}
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Ranked gaps</h2>
@@ -120,6 +138,7 @@
                   <th scope="col">English article</th>
                   <th scope="col">Importance</th>
                   <th scope="col">Quality</th>
+                  <th scope="col">Length (bytes)</th>
                   <th scope="col">Pageviews</th>
                   <th scope="col">Score</th>
                 </tr>
@@ -131,6 +150,7 @@
                     <td><a href="https://en.wikipedia.org/?curid={{ row.candidate.page_id }}">{{ row.candidate.title }}</a></td>
                     <td>{{ row.candidate.importance }}<small>{{ row.score_parts.importance|floatformat:2 }} pts</small></td>
                     <td>{{ row.candidate.quality }}<small>{{ row.score_parts.quality|floatformat:2 }} pts</small></td>
+                    <td>{{ row.candidate.length_bytes|default_if_none:"Unavailable" }}</td>
                     <td>
                       {% if row.pageviews is None %}
                         Skipped
@@ -150,6 +170,8 @@
               </tbody>
             </table>
           </div>
+        {% elif run.candidate_count %}
+          <p>No gaps match these filters.</p>
         {% else %}
           <p>No gaps found for this project and language.</p>
         {% endif %}

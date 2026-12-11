@@ -6,9 +6,16 @@ from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from .models import GapRun, RunStatus
+from .filters import ResultFilters
+from .models import GapItem, GapRun, RunPhase, RunStatus
 from .ranking import DEFAULT_WEIGHTS, ScoreWeights
-from .runs import TRANSITIONS, change_run_status, enqueue_run, saved_results
+from .runs import (
+    TRANSITIONS,
+    change_run_status,
+    enqueue_run,
+    saved_items,
+    saved_results,
+)
 
 
 class GapSearchForm(forms.Form):
@@ -93,10 +100,31 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
             return redirect("gap-run", run_id=run.pk)
         run.refresh_from_db()
         status = 409
-    results = list(saved_results(run)) if run.status == RunStatus.COMPLETED else None
+    results = None
+    filters = None
+    if run.status == RunStatus.COMPLETED:
+        items = saved_items(run)
+        filters = ResultFilters(items, request.GET or None)
+        if not filters.is_bound:
+            results = list(saved_results(run, items=items))
+        elif filters.is_valid():
+            results = list(saved_results(run, items=filters.apply(items)))
+        else:
+            status = 400
+    metadata_checked = None
+    if run.phase == RunPhase.METADATA:
+        metadata_checked = GapItem.objects.filter(
+            run=run, metadata_checked=True
+        ).count()
     return render(
         request,
         "gaps/search.html",
-        {"run": run, "results": results, "action_conflict": status == 409},
+        {
+            "run": run,
+            "results": results,
+            "filters": filters,
+            "metadata_checked": metadata_checked,
+            "action_conflict": status == 409,
+        },
         status=status,
     )

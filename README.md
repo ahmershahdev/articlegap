@@ -24,6 +24,7 @@ The Django command and results page find articles missing from a target Wikipedi
 WikiProject importance, article quality, and pageviews, with each contribution visible in the results. Web runs
 execute in a separate worker and can be reopened, canceled, retried, or resumed. The service
 resolves redirects, skips disambiguation pages, and keeps assessed lists eligible.
+Saved results can be filtered by importance, quality class, minimum views, English article length, and topic category.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
@@ -53,6 +54,8 @@ uv run --locked python manage.py runserver
 For web runs, leave a worker running in a second terminal with `uv run --locked python manage.py process_gap_runs`.
 Open `http://127.0.0.1:8000/` and submit a run to get its status URL. Use the project's exact WP1 name, with spaces
 or underscores, and a target Wikipedia code such as `ur`. Save the status URL to reopen the results later.
+Topic filters use exact visible English Wikipedia category names. Length is measured in bytes. Start a new run to
+collect length and category data for a project whose saved results predate the filters.
 
 The CLI runs in the foreground by default. Pass `--background` to queue a run and print its status path.
 `process_gap_runs --once` processes at most one queued or interrupted run.

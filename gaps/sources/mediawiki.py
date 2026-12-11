@@ -17,7 +17,7 @@ from .http import (
 )
 
 ENGLISH_WIKIPEDIA_API = "https://en.wikipedia.org/w/api.php"
-TITLE_BATCH_SIZE = 50
+QUERY_BATCH_SIZE = 50
 MAX_GET_URL_LENGTH = 7000
 RETRYABLE_API_CODES = {"maxlag", "ratelimited"}
 QUERY_DEFAULTS = {
@@ -115,7 +115,7 @@ class MediaWikiClient:
             raise TypeError("Pass an iterable of page titles, not a single string.")
         if {"titles", "pageids", "revids"}.intersection(params):
             raise ValueError("Pass page titles separately from the query parameters.")
-        for batch in batched(titles, TITLE_BATCH_SIZE):
+        for batch in batched(titles, QUERY_BATCH_SIZE):
             if any(not title.strip() or "|" in title for title in batch):
                 raise ValueError(
                     "Page titles must be non-empty and cannot contain '|'."

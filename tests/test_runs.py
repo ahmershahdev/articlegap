@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 from io import StringIO
 from urllib.request import Request
@@ -20,7 +20,9 @@ from gaps.runs import (
     saved_results,
 )
 from gaps.sources.http import HTTPResponse, HTTPTransport
+from gaps.sources.mediawiki import MediaWikiError
 from gaps.sources.pageviews import PageviewsError, PageviewStats
+from gaps.sources.wikipedia import ArticleMetadata, EnglishWikipedia
 
 pytestmark = pytest.mark.django_db
 
@@ -28,6 +30,19 @@ CANDIDATES = [
     GapCandidate(1, "First", "Top-Class", "GA-Class"),
     GapCandidate(2, "Second", "High-Class", "B-Class"),
 ]
+
+
+@pytest.fixture(autouse=True)
+def fake_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
+    def metadata(
+        source: EnglishWikipedia, page_ids: Iterable[int]
+    ) -> dict[int, ArticleMetadata]:
+        return {
+            page_id: ArticleMetadata(900, frozenset({"physics"}))
+            for page_id in page_ids
+        }
+
+    monkeypatch.setattr(EnglishWikipedia, "article_metadata", metadata)
 
 
 class FakePageviews:
@@ -95,6 +110,40 @@ def test_retry_resumes_after_saved_observations_and_reuses_the_date_window(
     assert [row.rank for row in saved_results(run)] == [1, 2]
     assert b"Ranked gaps" in client.get(url).content
     assert len(source.requests) == 3
+
+
+def test_resume_metadata_skips_saved_batches(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = enqueue_run("Pakistan", "ur", ScoreWeights(pageviews=0))
+    monkeypatch.setattr("gaps.runs.QUERY_BATCH_SIZE", 1)
+    monkeypatch.setattr(
+        "gaps.runs.discover_project", lambda *args, **kwargs: CANDIDATES
+    )
+    calls: list[int] = []
+
+    def metadata(
+        source: EnglishWikipedia, page_ids: Iterable[int]
+    ) -> dict[int, ArticleMetadata]:
+        (page_id,) = page_ids
+        calls.append(page_id)
+        if calls == [1, 2]:
+            raise MediaWikiError("Metadata unavailable.")
+        return {page_id: ArticleMetadata(2000, frozenset({"physics"}))}
+
+    monkeypatch.setattr(EnglishWikipedia, "article_metadata", metadata)
+    call_command("process_gap_runs", "--once")
+    run.refresh_from_db()
+    assert (run.status, run.phase) == (RunStatus.FAILED, RunPhase.METADATA)
+    assert list(
+        GapItem.objects.filter(run=run, metadata_checked=True).values_list(
+            "page_id", flat=True
+        )
+    ) == [1]
+    assert change_run_status(run.pk, "retry")
+    call_command("process_gap_runs", "--once")
+    run.refresh_from_db()
+    assert run.status == RunStatus.COMPLETED
+    assert calls == [1, 2, 2]
+    assert [row.candidate.length_bytes for row in saved_results(run)] == [2000, 2000]
 
 
 def test_cancel_and_resume_from_the_status_page(

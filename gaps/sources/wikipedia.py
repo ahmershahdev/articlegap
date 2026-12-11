@@ -2,9 +2,10 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from typing import Protocol, cast
+from unicodedata import normalize
 from urllib.parse import urlsplit
 
-from .mediawiki import ActionAPI, MediaWikiError, QueryResponse
+from .mediawiki import QUERY_BATCH_SIZE, ActionAPI, MediaWikiError, QueryResponse
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,17 @@ class WikipediaArticle:
     title: str
     is_disambiguation: bool
     has_target_link: bool
+
+
+@dataclass(frozen=True)
+class ArticleMetadata:
+    length_bytes: int | None
+    categories: frozenset[str]
+
+
+def category_key(title: str) -> str:
+    key = " ".join(normalize("NFC", title).replace("_", " ").casefold().split())
+    return key.removeprefix("category:").strip()
 
 
 class ArticleSource(Protocol):
@@ -30,6 +42,65 @@ class UnsupportedLanguage(ValueError):
 class EnglishWikipedia:
     def __init__(self, api: ActionAPI) -> None:
         self._api = api
+
+    def article_metadata(self, page_ids: Iterable[int]) -> dict[int, ArticleMetadata]:
+        wanted = dict.fromkeys(page_ids)
+        if not wanted:
+            return {}
+        if len(wanted) > QUERY_BATCH_SIZE or any(page_id < 1 for page_id in wanted):
+            raise ValueError("Request up to 50 valid English Wikipedia page IDs.")
+
+        params = {
+            "pageids": "|".join(map(str, wanted)),
+            "prop": "info|categories",
+            "clshow": "!hidden",
+            "cllimit": "max",
+        }
+        lengths: dict[int, int | None] = {}
+        categories: dict[int, set[str]] = {}
+        for response in self._api.iter_query(params):
+            query = _object(response.get("query", {}), "metadata query")
+            for row in _objects(query.get("pages", []), "pages"):
+                page_id = row.get("pageid")
+                if type(page_id) is not int or page_id not in wanted:
+                    raise MediaWikiError(
+                        "Wikipedia returned an unexpected page ID in the metadata query."
+                    )
+                if (
+                    row.get("missing") is True
+                    or row.get("redirect") is True
+                    or row.get("ns", 0) != 0
+                ):
+                    lengths[page_id] = None
+                    continue
+                if "length" in row:
+                    length = row["length"]
+                    if type(length) is not int or length < 0:
+                        raise MediaWikiError(
+                            f"Wikipedia returned an invalid article length for page {page_id}."
+                        )
+                    lengths.setdefault(page_id, length)
+                for category in _objects(
+                    row.get("categories", []), "article categories"
+                ):
+                    key = category_key(_text(category, "title"))
+                    if not key:
+                        raise MediaWikiError(
+                            f"Wikipedia returned an empty category for page {page_id}."
+                        )
+                    categories.setdefault(page_id, set()).add(key)
+
+        if wanted.keys() - lengths.keys():
+            raise MediaWikiError("Wikipedia omitted metadata for a requested page.")
+        return {
+            page_id: ArticleMetadata(
+                length,
+                frozenset(categories.get(page_id, ()))
+                if length is not None
+                else frozenset(),
+            )
+            for page_id, length in lengths.items()
+        }
 
     def target_language(self, language: str) -> str:
         code = language.strip().lower()
