@@ -22,6 +22,9 @@ Use `ARTICLEGAP_TRUST_PROXY_HTTPS=1` only behind a trusted reverse proxy that st
 `X-Forwarded-Proto` and sets it for HTTPS requests.
 [Django proxy settings](https://docs.djangoproject.com/en/6.1/ref/settings/#secure-proxy-ssl-header)
 
+Anonymous run limits use the source address provided by the WSGI server. If the service runs behind a proxy,
+configure the ingress and server to pass the verified client address as `REMOTE_ADDR`.
+
 ## Build and processes
 
 Prepare a Linux runtime with Python 3.14 and the production extra from `uv.lock`. Building `mysqlclient` on

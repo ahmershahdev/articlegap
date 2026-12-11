@@ -474,3 +474,12 @@ msgstr "کم از کم ایک وزن صفر سے زیادہ رکھیں۔"
 
 msgid "Skip to main content"
 msgstr "اصل مواد پر جائیں"
+
+msgid "Use a target Wikipedia language code such as 'ur'."
+msgstr "ہدف ویکیپیڈیا کی زبان کا کوڈ درج کریں، مثلاً 'ur'۔"
+
+msgid "The run could not be queued."
+msgstr "تلاش قطار میں شامل نہیں ہو سکی۔"
+
+msgid "Too many runs. Wait a few minutes and try again."
+msgstr "تلاش کی حد پوری ہو گئی ہے۔ چند منٹ بعد دوبارہ کوشش کریں۔"

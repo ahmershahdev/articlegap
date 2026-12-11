@@ -50,6 +50,19 @@ class GapRun(models.Model):
         indexes = [models.Index(fields=("status", "queued_at"))]
 
 
+class RunCreationQuota(models.Model):
+    actor = models.CharField(max_length=64)
+    window_start = models.PositiveBigIntegerField(db_index=True)
+    used = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("actor", "window_start"), name="run_creation_quota_actor_window"
+            )
+        ]
+
+
 class GapItem(models.Model):
     run = models.ForeignKey(GapRun, on_delete=models.CASCADE)
     page_id = models.PositiveBigIntegerField()
