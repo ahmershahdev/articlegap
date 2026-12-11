@@ -1,5 +1,5 @@
 {% if item.publication_detected_at %}
-  Published
+  <span data-codex-chip="success">Published</span>
 {% elif item.claimed_by_id %}
   Claimed by {{ item.claimed_by.wikimedia_username|default:"an ArticleGap user" }}
 {% else %}
