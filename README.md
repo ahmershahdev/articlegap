@@ -20,9 +20,9 @@ in July 2024.
 
 ## Status
 
-The M1 MVP runs locally. The Django command and results page find articles missing from a target Wikipedia and rank
-them by WikiProject importance and article quality. The service resolves redirects, skips disambiguation pages, and
-keeps assessed lists eligible. Offline replay tests cover the complete Semantic Web project and a Pakistan sample.
+The Django command and results page find articles missing from a target Wikipedia. M2 adds weighted scoring for
+WikiProject importance, article quality, and pageviews, with each contribution visible in the results. The service
+resolves redirects, skips disambiguation pages, and keeps assessed lists eligible.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
@@ -44,12 +44,15 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run th
 
 ```sh
 uv sync --locked
-uv run --locked python manage.py find_gaps Pitcairn_Islands --lang ur
+uv run --locked python manage.py find_gaps Semantic_Web --lang ur
 uv run --locked python manage.py runserver
 ```
 
 Open `http://127.0.0.1:8000/` for the results page. Use the project's exact WP1 name, with spaces or underscores,
 and a target Wikipedia code such as `ur`. Both entry points fetch live data. Large projects take longer to run.
+
+Weights default to 50 for importance, 30 for quality, and 20 for pageviews. Adjust them in the web form or with
+`--importance-weight`, `--quality-weight`, and `--pageviews-weight`. A pageview weight of zero skips those lookups.
 
 To verify a change locally, run:
 
