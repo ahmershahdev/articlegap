@@ -52,6 +52,9 @@ See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 Python, Django, MediaWiki Action API, Pageviews API, Wikidata, Vue with Wikimedia's Codex components, pytest,
 Playwright, GitHub Actions, Toolforge.
 
+The saved results table uses Vue and Wikimedia Codex for sorting and client-side pagination when frontend
+assets are built. Django renders the initial table and provides the search, filters, and exports.
+
 ## Local development
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.
@@ -62,6 +65,9 @@ uv run --locked python manage.py migrate
 uv run --locked python manage.py find_gaps Semantic_Web --lang ur
 uv run --locked python manage.py runserver
 ```
+
+To build the frontend assets, use Node.js 22.12 or newer. Run `npm ci` and `npm run build` from
+`frontend/`. Run `npm test` there for the frontend unit tests.
 
 For web runs, leave a worker running in a second terminal with `uv run --locked python manage.py process_gap_runs`.
 Open `http://127.0.0.1:8000/` and submit a run to get its status URL. Use the project's exact WP1 name, with spaces

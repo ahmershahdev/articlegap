@@ -1,9 +1,11 @@
 from os import environ
+from pathlib import Path
 
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
+    "django.contrib.staticfiles",
     "accounts",
     "gaps",
 ]
@@ -36,6 +38,9 @@ TEMPLATES = [
 
 LANGUAGE_CODE = "en"
 TIME_ZONE = "UTC"
+
+STATIC_URL = "static/"
+STATIC_ROOT = Path(__file__).resolve().parents[2] / "staticfiles"
 
 WIKIMEDIA_OAUTH_CLIENT_ID = environ.get("ARTICLEGAP_WIKIMEDIA_CLIENT_ID", "")
 WIKIMEDIA_OAUTH_CLIENT_SECRET = environ.get("ARTICLEGAP_WIKIMEDIA_CLIENT_SECRET", "")

@@ -1,4 +1,8 @@
 {% extends "gaps/base.html" %}
+{% load l10n %}
+{% block assets %}
+  {% if results %}{% include "gaps/codex_assets.html" %}{% endif %}
+{% endblock %}
 {% block heading %}
       <h1>ArticleGap</h1>
       <p>Find ranked gaps for an English WikiProject in another language edition of Wikipedia.</p>
@@ -74,23 +78,23 @@
         </nav>
         {% if results %}
           <p>{{ results|length }} article{{ results|length|pluralize }}.{% if run.pageviews_weight %} Pageview window {{ run.window_start|date:'Y-m-d' }} to {{ run.window_end|date:'Y-m-d' }} UTC.{% endif %}</p>
-          <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
+          <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0" data-codex-table data-paginate>
             <table>
               <thead>
                 <tr>
-                  <th scope="col">Rank</th>
+                  <th scope="col" data-sort-number>Rank</th>
                   <th scope="col">English article</th>
                   <th scope="col">Importance</th>
                   <th scope="col">Quality</th>
                   <th scope="col">Length (bytes)</th>
                   <th scope="col">Pageviews</th>
-                  <th scope="col">Score</th>
+                  <th scope="col" data-sort-number>Score</th>
                 </tr>
               </thead>
               <tbody>
                 {% for row in results %}
                   <tr>
-                    <td>{{ row.rank }}</td>
+                    <td data-value="{{ row.rank|unlocalize }}">{{ row.rank }}</td>
                     <td><a href="https://en.wikipedia.org/?curid={{ row.candidate.page_id }}">{{ row.candidate.title }}</a></td>
                     <td>{{ row.candidate.importance }}<small>{{ row.score_parts.importance|floatformat:2 }} pts</small></td>
                     <td>{{ row.candidate.quality }}<small>{{ row.score_parts.quality|floatformat:2 }} pts</small></td>
@@ -108,7 +112,7 @@
                       {% endif %}
                       <small>{{ row.score_parts.pageviews|floatformat:2 }} pts</small>
                     </td>
-                    <td><strong>{{ row.score_parts.total|floatformat:2 }}</strong></td>
+                    <td data-value="{{ row.score_parts.total|unlocalize }}"><strong>{{ row.score_parts.total|floatformat:2 }}</strong></td>
                   </tr>
                 {% endfor %}
               </tbody>

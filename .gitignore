@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend build output
+/frontend/node_modules/
+/gaps/static/articlegap/
+/staticfiles/
