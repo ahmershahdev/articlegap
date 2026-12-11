@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.i18n import set_language
 
 from accounts.views import callback, sign_out, start_sign_in
 from gaps.micro_tasks import work_list_micro_tasks
@@ -9,6 +10,7 @@ from gaps.work_lists import create_work_list, my_work_lists, work_list_detail
 
 urlpatterns = [
     path("", gap_search, name="gap-search"),
+    path("language/", set_language, name="set_language"),
     path("auth/wikimedia/sign-in/", start_sign_in, name="wikimedia-sign-in"),
     path("auth/wikimedia/callback/", callback, name="wikimedia-callback"),
     path("auth/sign-out/", sign_out, name="sign-out"),

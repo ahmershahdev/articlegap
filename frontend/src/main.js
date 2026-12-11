@@ -1,5 +1,6 @@
 import { CdxInfoChip, CdxTable } from '@wikimedia/codex';
 import { createApp, h, ref } from 'vue';
+import urMessages from './codex-ur.json';
 import { sortRows } from './table-data.js';
 
 const cellElements = new Set(['a', 'bdi', 'small', 'span', 'strong']);
@@ -52,7 +53,7 @@ function mountTable(table) {
   const mount = document.createElement('div');
   region.append(mount);
   const sort = ref({});
-  createApp({
+  const app = createApp({
     render: () => h(CdxTable, {
       caption: region.getAttribute('aria-label'),
       hideCaption: true,
@@ -64,7 +65,13 @@ function mountTable(table) {
       sort: sort.value,
       'onUpdate:sort': (value) => { sort.value = value; },
     }, slots),
-  }).mount(mount);
+  });
+  if (document.documentElement.lang === 'ur') {
+    app.provide('CdxI18nFunction', (key, ...args) =>
+      urMessages[key]?.replace(/\$(\d+)/g, (_, position) => args[Number(position) - 1]),
+    );
+  }
+  app.mount(mount);
 
   if (mount.querySelector('table')) {
     const anchor = document.getElementById(location.hash.slice(1));

@@ -1,35 +1,36 @@
 {% extends "gaps/base.html" %}
+{% load i18n %}
 {% load l10n %}
 {% block assets %}
   {% if results %}{% include "gaps/codex_assets.html" %}{% endif %}
 {% endblock %}
 {% block heading %}
       <h1>ArticleGap</h1>
-      <p>Find ranked gaps for an English WikiProject in another language edition of Wikipedia.</p>
+      <p>{% translate "Find ranked gaps for an English WikiProject in another language edition of Wikipedia." %}</p>
 {% endblock %}
 {% block content %}
     {% if run %}
-      <p><a href="{% url 'gap-search' %}">New run</a></p>
+      <p><a href="{% url 'gap-search' %}">{% translate "New run" %}</a></p>
       <section aria-labelledby="run-heading">
         <h2 id="run-heading">{{ run.project }} · {{ run.language }}</h2>
         <p><strong>{{ run.get_status_display }}</strong>{% if run.status == 'running' %} · {{ run.get_phase_display }}{% endif %}</p>
         {% if run.phase == 'metadata' %}
-          <p>{{ metadata_checked }} of {{ run.candidate_count }} articles checked for length and categories</p>
+          <p>{% blocktranslate with total=run.candidate_count %}{{ metadata_checked }} of {{ total }} articles checked for length and categories{% endblocktranslate %}</p>
         {% elif run.phase == 'pageviews' %}
-          <p>{{ run.pageviews_checked }} of {{ run.candidate_count }} articles checked for pageviews</p>
+          <p>{% blocktranslate with checked=run.pageviews_checked total=run.candidate_count %}{{ checked }} of {{ total }} articles checked for pageviews{% endblocktranslate %}</p>
         {% endif %}
-        {% if run.error %}<p>{{ run.error }}</p>{% endif %}
-        {% if action_conflict %}<p>This action is no longer available.</p>{% endif %}
+        {% if run.error %}<p><span lang="en" dir="ltr">{{ run.error }}</span></p>{% endif %}
+        {% if action_conflict %}<p>{% translate "This action is no longer available." %}</p>{% endif %}
         {% if run.status != 'completed' %}
           <form method="post" class="run-actions">
             {% csrf_token %}
             {% if run.status == 'queued' or run.status == 'running' %}
-              <a href="{% url 'gap-run' run.id %}">Refresh status</a>
-              <button type="submit" name="action" value="cancel">Cancel run</button>
+              <a href="{% url 'gap-run' run.id %}">{% translate "Refresh status" %}</a>
+              <button type="submit" name="action" value="cancel">{% translate "Cancel run" %}</button>
             {% elif run.status == 'failed' %}
-              <button type="submit" name="action" value="retry">Retry run</button>
+              <button type="submit" name="action" value="retry">{% translate "Retry run" %}</button>
             {% elif run.status == 'canceled' %}
-              <button type="submit" name="action" value="resume">Resume run</button>
+              <button type="submit" name="action" value="resume">{% translate "Resume run" %}</button>
             {% endif %}
           </form>
         {% endif %}
@@ -43,52 +44,53 @@
         <div>{{ form.language.as_field_group }}</div>
       </div>
       <fieldset aria-describedby="weight-hint">
-        <legend>Score weights</legend>
-        <p class="hint" id="weight-hint">Use whole numbers from 0 to 100. Blank fields use 50 for importance, 30 for quality and 20 for pageviews.</p>
+        <legend>{% translate "Score weights" %}</legend>
+        <p class="hint" id="weight-hint">{% translate "Use whole numbers from 0 to 100. Blank fields use 50 for importance, 30 for quality and 20 for pageviews." %}</p>
         <div class="fields weight-fields">
           <div>{{ form.importance_weight.as_field_group }}</div>
           <div>{{ form.quality_weight.as_field_group }}</div>
           <div>{{ form.pageviews_weight.as_field_group }}</div>
         </div>
       </fieldset>
-      <button type="submit">Start run</button>
+      <button type="submit">{% translate "Start run" %}</button>
     </form>
     {% endif %}
     {% if filters %}
       <section aria-labelledby="filters-heading">
-        <h2 id="filters-heading">Filter results</h2>
+        <h2 id="filters-heading">{% translate "Filter results" %}</h2>
         <form method="get" action="{% url 'gap-run' run.id %}">
           {{ filters.non_field_errors }}
           <div class="fields filter-fields">
             {% for field in filters %}<div>{{ field.as_field_group }}</div>{% endfor %}
           </div>
           <div class="run-actions">
-            <button type="submit">Apply filters</button>
-            <a href="{% url 'gap-run' run.id %}">Clear filters</a>
+            <button type="submit">{% translate "Apply filters" %}</button>
+            <a href="{% url 'gap-run' run.id %}">{% translate "Clear filters" %}</a>
           </div>
         </form>
       </section>
     {% endif %}
+    {% translate "Unavailable" as unavailable %}
     {% if results is not None %}
       <section aria-labelledby="results-heading">
-        <h2 id="results-heading">Ranked gaps</h2>
-        <nav class="export-links" aria-label="Result actions">
-          {% if work_list_url %}<a href="{{ work_list_url }}">Create a work list</a>{% endif %}
+        <h2 id="results-heading">{% translate "Ranked gaps" %}</h2>
+        <nav class="export-links" aria-label="{% translate "Result actions" %}">
+          {% if work_list_url %}<a href="{{ work_list_url }}">{% translate "Create a work list" %}</a>{% endif %}
           {% for label, url in export_links %}<a href="{{ url }}">{{ label }}</a>{% endfor %}
         </nav>
         {% if results %}
-          <p>{{ results|length }} article{{ results|length|pluralize }}.{% if run.pageviews_weight %} Pageview window {{ run.window_start|date:'Y-m-d' }} to {{ run.window_end|date:'Y-m-d' }} UTC.{% endif %}</p>
-          <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
+          <p>{% blocktranslate count count=results|length %}{{ count }} article.{% plural %}{{ count }} articles.{% endblocktranslate %}{% if run.pageviews_weight %} {% blocktranslate with start=run.window_start|date:'Y-m-d' end=run.window_end|date:'Y-m-d' %}Pageview window {{ start }} to {{ end }} UTC.{% endblocktranslate %}{% endif %}</p>
+          <div class="table-wrap" role="region" aria-label="{% translate "Ranked gap results" %}">
             <table data-codex-table data-paginate>
               <thead>
                 <tr>
-                  <th scope="col" data-sort-number>Rank</th>
-                  <th scope="col">English article</th>
-                  <th scope="col">Importance</th>
-                  <th scope="col">Quality</th>
-                  <th scope="col">Length (bytes)</th>
-                  <th scope="col">Pageviews</th>
-                  <th scope="col" data-sort-number>Score</th>
+                  <th scope="col" data-sort-number>{% translate "Rank" %}</th>
+                  <th scope="col">{% translate "English article" %}</th>
+                  <th scope="col">{% translate "Importance" %}</th>
+                  <th scope="col">{% translate "Quality" %}</th>
+                  <th scope="col">{% translate "Length (bytes)" %}</th>
+                  <th scope="col">{% translate "Pageviews" %}</th>
+                  <th scope="col" data-sort-number>{% translate "Score" %}</th>
                 </tr>
               </thead>
               <tbody>
@@ -96,21 +98,21 @@
                   <tr>
                     <td data-value="{{ row.rank|unlocalize }}">{{ row.rank }}</td>
                     <td><a href="https://en.wikipedia.org/?curid={{ row.candidate.page_id }}">{{ row.candidate.title }}</a></td>
-                    <td>{{ row.candidate.importance }}<small>{{ row.score_parts.importance|floatformat:2 }} pts</small></td>
-                    <td>{{ row.candidate.quality }}<small>{{ row.score_parts.quality|floatformat:2 }} pts</small></td>
-                    <td>{{ row.candidate.length_bytes|default_if_none:"Unavailable" }}</td>
+                    <td>{{ row.candidate.importance }}<small>{{ row.score_parts.importance|floatformat:2 }} {% translate "pts" %}</small></td>
+                    <td>{{ row.candidate.quality }}<small>{{ row.score_parts.quality|floatformat:2 }} {% translate "pts" %}</small></td>
+                    <td>{{ row.candidate.length_bytes|default_if_none:unavailable }}</td>
                     <td>
                       {% if row.pageviews is None %}
-                        Skipped
+                        {% translate "Skipped" %}
                       {% elif row.pageviews.total_views is None %}
-                        Unavailable
+                        {% translate "Unavailable" %}
                       {% else %}
                         {{ row.pageviews.total_views }}
                         {% if row.pageviews.observed_days != row.pageviews.requested_days %}
-                          <small>{{ row.pageviews.observed_days }} of {{ row.pageviews.requested_days }} days</small>
+                          <small>{% blocktranslate with observed=row.pageviews.observed_days total=row.pageviews.requested_days %}{{ observed }} of {{ total }} days{% endblocktranslate %}</small>
                         {% endif %}
                       {% endif %}
-                      <small>{{ row.score_parts.pageviews|floatformat:2 }} pts</small>
+                      <small>{{ row.score_parts.pageviews|floatformat:2 }} {% translate "pts" %}</small>
                     </td>
                     <td data-value="{{ row.score_parts.total|unlocalize }}"><strong>{{ row.score_parts.total|floatformat:2 }}</strong></td>
                   </tr>
@@ -119,9 +121,9 @@
             </table>
           </div>
         {% elif run.candidate_count %}
-          <p>No gaps match these filters.</p>
+          <p>{% translate "No gaps match these filters." %}</p>
         {% else %}
-          <p>No gaps found for this project and language.</p>
+          <p>{% translate "No gaps found for this project and language." %}</p>
         {% endif %}
       </section>
     {% endif %}

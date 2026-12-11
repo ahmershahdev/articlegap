@@ -56,6 +56,10 @@ The saved results and work list tables use Vue and Wikimedia Codex when frontend
 support sorting and client-side pagination. Django renders the initial tables and provides the search, filters,
 work list actions, and exports.
 
+Use the **English** and **اردو** buttons to switch the interface while keeping the current work list or
+results page. Urdu uses right-to-left layout, independently of the target Wikipedia language.
+After changing the Urdu catalogue, rebuild it with `uvx --from babel==2.19.0 pybabel compile -d locale -D django`.
+
 ## Local development
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.

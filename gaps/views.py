@@ -11,6 +11,8 @@ from django.http import (
 )
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .exports import csv_rows, json_rows, wikitext_rows
@@ -26,40 +28,40 @@ from .runs import (
 )
 
 EXPORT_LABELS = {
-    "csv": "Download CSV",
-    "json": "Download JSON",
-    "wikitext": "View wikitext",
+    "csv": _("Download CSV"),
+    "json": _("Download JSON"),
+    "wikitext": _("View wikitext"),
 }
 
 
 class GapSearchForm(forms.Form):
     project = forms.CharField(
-        label="WikiProject",
+        label=_("WikiProject"),
         max_length=255,
         widget=forms.TextInput(attrs={"placeholder": "Pakistan"}),
     )
     language = forms.CharField(
-        label="Target language",
+        label=_("Target language"),
         max_length=32,
         initial="ur",
         widget=forms.TextInput(attrs={"spellcheck": "false"}),
     )
     importance_weight = forms.IntegerField(
-        label="Importance",
+        label=_("Importance"),
         min_value=0,
         max_value=100,
         required=False,
         initial=DEFAULT_WEIGHTS.importance,
     )
     quality_weight = forms.IntegerField(
-        label="Quality",
+        label=_("Quality"),
         min_value=0,
         max_value=100,
         required=False,
         initial=DEFAULT_WEIGHTS.quality,
     )
     pageviews_weight = forms.IntegerField(
-        label="Pageviews",
+        label=_("Pageviews"),
         min_value=0,
         max_value=100,
         required=False,
@@ -78,7 +80,7 @@ class GapSearchForm(forms.Form):
         try:
             cleaned["weights"] = ScoreWeights(**supplied)
         except ValueError as error:
-            raise forms.ValidationError(str(error)) from error
+            raise forms.ValidationError(gettext(str(error))) from error
         return cleaned
 
 
@@ -109,7 +111,7 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
     if request.method == "POST":
         action = request.POST.get("action", "")
         if action not in TRANSITIONS:
-            return HttpResponseBadRequest("Choose a supported run action.")
+            return HttpResponseBadRequest(_("Choose a supported run action."))
         if change_run_status(run.pk, action):
             return redirect("gap-run", run_id=run.pk)
         run.refresh_from_db()
@@ -130,7 +132,7 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
                 )
             export_links = [
                 (
-                    label,
+                    str(label),
                     reverse("gap-run-export", args=[run.pk, kind], query=request.GET),
                 )
                 for kind, label in EXPORT_LABELS.items()
@@ -165,7 +167,7 @@ def gap_run_export(
     run = get_object_or_404(GapRun, pk=run_id)
     if run.status != RunStatus.COMPLETED:
         return HttpResponse(
-            "Exports are available when the run is complete.",
+            _("Exports are available when the run is complete."),
             status=409,
             content_type="text/plain",
         )

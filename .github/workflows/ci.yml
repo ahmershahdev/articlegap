@@ -28,6 +28,8 @@ jobs:
       - run: npm run build
         working-directory: frontend
       - run: uv sync --locked --no-build
+      - run: uvx --no-build --from babel==2.19.0 pybabel compile -d locale -D django
+      - run: git diff --exit-code -- locale/ur/LC_MESSAGES/django.mo
       - run: uv run --locked --no-build ruff check .
       - run: uv run --locked --no-build ruff format --check .
       - run: uv run --locked --no-build mypy

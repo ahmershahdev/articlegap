@@ -6,6 +6,7 @@ from django.db.models import F
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
@@ -15,14 +16,18 @@ from .models import WorkClaim, WorkItem
 
 class WorkItemActionForm(forms.Form):
     action = forms.ChoiceField(
-        choices=(("claim", "Claim"), ("release", "Release"), ("note", "Save note"))
+        choices=(
+            ("claim", _("Claim")),
+            ("release", _("Release")),
+            ("note", _("Save note")),
+        )
     )
     revision = forms.IntegerField(min_value=0, max_value=2**63 - 1)
     note = forms.CharField(
-        label="Shared note",
+        label=_("Shared note"),
         max_length=1000,
         required=False,
-        help_text="Anyone with the work list link can read this note.",
+        help_text=_("Anyone with the work list link can read this note."),
         widget=forms.Textarea(attrs={"rows": 4}),
     )
 
@@ -69,7 +74,7 @@ def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpR
 
     if request.method == "POST":
         if not user.is_authenticated or role is None:
-            return HttpResponseForbidden("Join the work list to change this item.")
+            return HttpResponseForbidden(_("Join the work list to change this item."))
 
         status = 400
         if form.is_valid():

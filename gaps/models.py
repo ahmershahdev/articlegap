@@ -3,23 +3,24 @@ from uuid import uuid4
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
 
 
 class RunStatus(models.TextChoices):
-    QUEUED = "queued", "Queued"
-    RUNNING = "running", "Running"
-    COMPLETED = "completed", "Completed"
-    FAILED = "failed", "Failed"
-    CANCELED = "canceled", "Canceled"
+    QUEUED = "queued", _("Queued")
+    RUNNING = "running", _("Running")
+    COMPLETED = "completed", _("Completed")
+    FAILED = "failed", _("Failed")
+    CANCELED = "canceled", _("Canceled")
 
 
 class RunPhase(models.TextChoices):
-    DISCOVERY = "discovery", "Finding gaps"
-    METADATA = "metadata", "Loading article metadata"
-    PAGEVIEWS = "pageviews", "Checking pageviews"
-    RANKING = "ranking", "Ranking gaps"
+    DISCOVERY = "discovery", _("Finding gaps")
+    METADATA = "metadata", _("Loading article metadata")
+    PAGEVIEWS = "pageviews", _("Checking pageviews")
+    RANKING = "ranking", _("Ranking gaps")
 
 
 class GapRun(models.Model):
@@ -91,8 +92,8 @@ class GapItemCategory(models.Model):
 
 
 class WorkListRole(models.TextChoices):
-    ORGANISER = "organiser", "Organiser"
-    EDITOR = "editor", "Editor"
+    ORGANISER = "organiser", _("Organiser")
+    EDITOR = "editor", _("Editor")
 
 
 class WorkList(models.Model):
