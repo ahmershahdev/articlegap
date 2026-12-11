@@ -11,6 +11,7 @@ ArticleGap starts as a single Django application. The CLI and results page share
 | `gaps/sources/` | One client per Wikimedia service behind a typed interface. Adapters translate API responses into application data and own batching, continuation, timeouts, retries and request etiquette. Unit tests use fakes or fixtures. |
 | `gaps/` application services | Obtain assessments, resolve candidates and check target-language links. The foreground command and background worker use the same discovery and ranking code. |
 | `gaps/ranking.py` | Pure ranking functions that return each weighted contribution, total score, and rank. |
+| `frontend/` | Builds the Vue and Wikimedia Codex table enhancement for Django staticfiles. The server-rendered table supplies the same data and works independently of the bundle. |
 | Django models | Store run inputs, ranked results and work-list state. Reopening a saved run reads its stored results. |
 
 ## From WikiProject to ranked gaps

@@ -1,0 +1,6 @@
+{% load static codex_ui %}
+{% codex_ready as frontend_ready %}
+{% if frontend_ready %}
+  <link rel="stylesheet" href="{% static 'articlegap/ui.css' %}">
+  <script type="module" src="{% static 'articlegap/ui.js' %}"></script>
+{% endif %}
