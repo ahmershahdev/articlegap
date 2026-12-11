@@ -21,7 +21,8 @@ in July 2024.
 ## Status
 
 The Django command and results page find articles missing from a target Wikipedia. M2 adds weighted scoring for
-WikiProject importance, article quality, and pageviews, with each contribution visible in the results. The service
+WikiProject importance, article quality, and pageviews, with each contribution visible in the results. Web runs
+execute in a separate worker and can be reopened, canceled, retried, or resumed. The service
 resolves redirects, skips disambiguation pages, and keeps assessed lists eligible.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
@@ -44,12 +45,17 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run th
 
 ```sh
 uv sync --locked
+uv run --locked python manage.py migrate
 uv run --locked python manage.py find_gaps Semantic_Web --lang ur
 uv run --locked python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/` for the results page. Use the project's exact WP1 name, with spaces or underscores,
-and a target Wikipedia code such as `ur`. Both entry points fetch live data. Large projects take longer to run.
+For web runs, leave a worker running in a second terminal with `uv run --locked python manage.py process_gap_runs`.
+Open `http://127.0.0.1:8000/` and submit a run to get its status URL. Use the project's exact WP1 name, with spaces
+or underscores, and a target Wikipedia code such as `ur`. Save the status URL to reopen the results later.
+
+The CLI runs in the foreground by default. Pass `--background` to queue a run and print its status path.
+`process_gap_runs --once` processes at most one queued or interrupted run.
 
 Weights default to 50 for importance, 30 for quality, and 20 for pageviews. Adjust them in the web form or with
 `--importance-weight`, `--quality-weight`, and `--pageviews-weight`. A pageview weight of zero skips those lookups.

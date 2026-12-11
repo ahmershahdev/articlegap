@@ -26,6 +26,7 @@
       border: 1px solid #c5d0d1;
       border-radius: .5rem;
     }
+    .run-actions { display: flex; flex-wrap: wrap; padding: 0; background: transparent; border: 0; align-items: center; }
     .fields { display: grid; gap: 1rem; }
     @media (min-width: 42rem) {
       .search-fields { grid-template-columns: 2fr 1fr; }
@@ -62,6 +63,31 @@
       <h1>ArticleGap</h1>
       <p>Find ranked gaps for an English WikiProject in another language edition of Wikipedia.</p>
     </header>
+    {% if run %}
+      <p><a href="{% url 'gap-search' %}">New run</a></p>
+      <section aria-labelledby="run-heading">
+        <h2 id="run-heading">{{ run.project }} · {{ run.language }}</h2>
+        <p><strong>{{ run.get_status_display }}</strong>{% if run.status == 'running' %} · {{ run.get_phase_display }}{% endif %}</p>
+        {% if run.phase == 'pageviews' %}
+          <p>{{ run.pageviews_checked }} of {{ run.candidate_count }} articles checked for pageviews</p>
+        {% endif %}
+        {% if run.error %}<p>{{ run.error }}</p>{% endif %}
+        {% if action_conflict %}<p>This action is no longer available.</p>{% endif %}
+        {% if run.status != 'completed' %}
+          <form method="post" class="run-actions">
+            {% csrf_token %}
+            {% if run.status == 'queued' or run.status == 'running' %}
+              <a href="{% url 'gap-run' run.id %}">Refresh status</a>
+              <button type="submit" name="action" value="cancel">Cancel run</button>
+            {% elif run.status == 'failed' %}
+              <button type="submit" name="action" value="retry">Retry run</button>
+            {% elif run.status == 'canceled' %}
+              <button type="submit" name="action" value="resume">Resume run</button>
+            {% endif %}
+          </form>
+        {% endif %}
+      </section>
+    {% else %}
     <form method="post">
       {% csrf_token %}
       {{ form.non_field_errors }}
@@ -78,13 +104,14 @@
           <div>{{ form.pageviews_weight.as_field_group }}</div>
         </div>
       </fieldset>
-      <button type="submit">Find gaps</button>
+      <button type="submit">Start run</button>
     </form>
+    {% endif %}
     {% if results is not None %}
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Ranked gaps</h2>
         {% if results %}
-          <p>{{ results|length }} article{{ results|length|pluralize }}.{% if form.cleaned_data.weights.pageviews %} Pageviews cover 30 UTC days ending two days ago.{% endif %}</p>
+          <p>{{ results|length }} article{{ results|length|pluralize }}.{% if run.pageviews_weight %} Pageview window {{ run.window_start|date:'Y-m-d' }} to {{ run.window_end|date:'Y-m-d' }} UTC.{% endif %}</p>
           <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
             <table>
               <thead>

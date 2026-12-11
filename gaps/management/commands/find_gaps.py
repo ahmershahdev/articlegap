@@ -3,6 +3,7 @@ from typing import cast
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from gaps.ranking import DEFAULT_WEIGHTS, ScoreWeights
+from gaps.runs import enqueue_run
 from gaps.services import ranked_gaps_for
 from gaps.sources.mediawiki import MediaWikiError
 from gaps.sources.pageviews import PageviewsError
@@ -20,6 +21,11 @@ class Command(BaseCommand):
         )
         parser.add_argument(
             "--lang", default="ur", help="Target Wikipedia language code (default: ur)."
+        )
+        parser.add_argument(
+            "--background",
+            action="store_true",
+            help="Queue a run and print its results URL path.",
         )
         for name in ("importance", "quality", "pageviews"):
             default = getattr(DEFAULT_WEIGHTS, name)
@@ -39,6 +45,12 @@ class Command(BaseCommand):
                 quality=cast(int, options["quality_weight"]),
                 pageviews=cast(int, options["pageviews_weight"]),
             )
+            if options["background"]:
+                run = enqueue_run(project, language, weights)
+                self.stdout.write(
+                    f"Queued run {run.pk}. Open /runs/{run.pk}/ to follow it."
+                )
+                return
             results = ranked_gaps_for(project, language, weights=weights)
         except (ValueError, WP1Error, MediaWikiError, PageviewsError) as error:
             raise CommandError(str(error)) from error

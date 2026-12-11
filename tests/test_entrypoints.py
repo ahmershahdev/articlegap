@@ -47,7 +47,8 @@ class FakePageviews:
         return PageviewStats(None, 0, 30)
 
 
-def test_cli_and_page_use_the_same_ranked_results(
+@pytest.mark.django_db
+def test_cli_and_saved_page_use_the_same_ranked_results(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stub_discovery(
@@ -59,6 +60,7 @@ def test_cli_and_page_use_the_same_ranked_results(
     )
     pageviews = FakePageviews()
     monkeypatch.setattr("gaps.services.PageviewsClient", lambda: pageviews)
+    monkeypatch.setattr("gaps.runs.PageviewsClient", lambda **options: pageviews)
     stdout = StringIO()
     call_command("find_gaps", "Pakistan", "--lang", "ur", stdout=stdout)
     assert stdout.getvalue().splitlines() == [
@@ -79,7 +81,14 @@ def test_cli_and_page_use_the_same_ranked_results(
     response = client.post(
         "/", payload, headers={"X-CSRFToken": client.cookies["csrftoken"].value}
     )
-    assert response.status_code == 200
+    assert response.status_code == 302
+    url = response.headers["Location"]
+    queued = client.get(url)
+    assert b"Queued" in queued.content
+    assert b"Ranked gaps" not in queued.content
+    assert len(pageviews.requests) == 2
+    call_command("process_gap_runs", "--once")
+    response = client.get(url)
     assert response.content.index(b"First &lt;article&gt;") < response.content.index(
         b"Lower &amp; different"
     )
@@ -104,7 +113,9 @@ def test_cli_and_page_use_the_same_ranked_results(
         {**payload, **overrides},
         headers={"X-CSRFToken": client.cookies["csrftoken"].value},
     )
-    assert weighted.status_code == 200
+    assert weighted.status_code == 302
+    call_command("process_gap_runs", "--once")
+    weighted = client.get(weighted.headers["Location"])
     assert weighted.content.index(b"Lower &amp; different") < weighted.content.index(
         b"First &lt;article&gt;"
     )
@@ -153,6 +164,7 @@ def test_zero_total_weight_is_reported_before_loading() -> None:
         )
 
 
+@pytest.mark.django_db
 def test_empty_results_are_successful_and_cli_defaults_to_urdu(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -161,33 +173,24 @@ def test_empty_results_are_successful_and_cli_defaults_to_urdu(
     call_command("find_gaps", "Pakistan", stdout=stdout)
     assert stdout.getvalue().splitlines() == [HEADER]
     response = Client().post("/", {"project": "Pakistan", "language": "ur"})
-    assert response.status_code == 200
+    assert response.status_code == 302
+    call_command("process_gap_runs", "--once")
+    response = Client().get(response.headers["Location"])
     assert b"No gaps found" in response.content
 
 
+@pytest.mark.django_db
 @pytest.mark.parametrize(
-    ("failure", "status", "message"),
+    "failure",
     [
-        (
-            UnsupportedLanguage("Unknown target language."),
-            400,
-            b"Unknown target language.",
-        ),
-        (ProjectNotFound("Unknown WikiProject."), 400, b"Unknown WikiProject."),
-        (
-            MediaWikiError("Upstream query failed."),
-            502,
-            b"Could not load assessments, language links or pageviews.",
-        ),
-        (
-            PageviewsError("Pageviews unavailable."),
-            502,
-            b"Could not load assessments, language links or pageviews.",
-        ),
+        UnsupportedLanguage("Unknown target language."),
+        ProjectNotFound("Unknown WikiProject."),
+        MediaWikiError("Upstream query failed."),
+        PageviewsError("Pageviews unavailable."),
     ],
 )
 def test_reports_input_and_upstream_errors(
-    monkeypatch: pytest.MonkeyPatch, failure: Exception, status: int, message: bytes
+    monkeypatch: pytest.MonkeyPatch, failure: Exception
 ) -> None:
     stub_discovery(monkeypatch, failure)
     stdout = StringIO()
@@ -196,8 +199,12 @@ def test_reports_input_and_upstream_errors(
     assert stdout.getvalue() == ""
 
     response = Client().post("/", {"project": "Pakistan", "language": "ur"})
-    assert response.status_code == status
-    assert message in response.content
+    assert response.status_code == 302
+    call_command("process_gap_runs", "--once")
+    response = Client().get(response.headers["Location"])
+    assert response.status_code == 200
+    assert b"Failed" in response.content
+    assert str(failure).encode() in response.content
     assert b"Ranked gaps" not in response.content
 
 
