@@ -20,9 +20,9 @@ in July 2024.
 
 ## Status
 
-M1 is underway. The gap-finding service reads English WikiProject assessments from WP1 and finds articles without a
-link to the target Wikipedia. It resolves redirects, excludes disambiguation pages and keeps assessed lists eligible.
-It ranks gaps by WikiProject importance and then article quality. The Django command and results page are available locally.
+The M1 MVP runs locally. The Django command and results page find articles missing from a target Wikipedia and rank
+them by WikiProject importance and article quality. The service resolves redirects, skips disambiguation pages, and
+keeps assessed lists eligible. Offline replay tests cover the complete Semantic Web project and a Pakistan sample.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
