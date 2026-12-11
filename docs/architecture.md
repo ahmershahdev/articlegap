@@ -64,6 +64,10 @@ organiser and joined editors through their Wikimedia central IDs. For each match
 the positive difference in approximate rendered word counts between that revision and its parent. It can retry
 unfinished items without duplicating contributions. Raw article text stays out of the database. [MediaWiki revisions API](https://www.mediawiki.org/wiki/API:Revisions) [CentralAuth API](https://www.mediawiki.org/wiki/Extension:CentralAuth/API)
 
+The shared progress page combines current item totals with recorded claim events, publication detections and word
+estimates. Weekly reports use Monday boundaries in UTC. Publications credit the claimant at detection. Word
+estimates credit the public revision author. Claims made before event tracking still appear in the current totals.
+
 M5 adds snapshots for comparisons over time.
 
 ## Wikimedia sign-in
