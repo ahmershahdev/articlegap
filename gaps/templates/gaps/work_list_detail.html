@@ -27,13 +27,18 @@
         <tr>
           <th scope="col">Saved rank</th>
           <th scope="col">English article</th>
+          <th scope="col">Status</th>
         </tr>
       </thead>
       <tbody>
         {% for item in page %}
-          <tr>
+          <tr id="work-item-{{ item.pk }}">
             <td>{{ item.gap.rank }}</td>
             <td><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">{{ item.gap.title }}</a></td>
+            <td>
+              {% include "gaps/work_item_status.html" %}
+              <small><a href="{% url 'work-item-detail' work_list.pk item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="View work item for {{ item.gap.title }}">View work item</a></small>
+            </td>
           </tr>
         {% endfor %}
       </tbody>

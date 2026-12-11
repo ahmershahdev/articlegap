@@ -1,0 +1,5 @@
+{% if item.claimed_by_id %}
+  Claimed by {{ item.claimed_by.wikimedia_username|default:"an ArticleGap user" }}
+{% else %}
+  Available
+{% endif %}

@@ -54,7 +54,9 @@ Completed runs stream CSV, JSON and wikitext from the same filtered query as the
 
 A work list references a completed run. Creating it stores work items for the selected ranked gaps together in one transaction. The selected gaps are the saved results matching the organiser's current filters. A UUID provides a share URL that anyone with the link can open. The creator owns the list as organiser. Signed-in visitors can join as editors, with one membership per account and list. These roles are scoped to each list. The personal index shows lists the account owns or has joined. These pages use saved data without calling Wikimedia.
 
-The next M3 items add atomic claims and publication checks. M5 adds snapshots for comparisons over time.
+A work item is available when it has no claimant. Organisers and editors can claim available items. The claimant can release the item and edit its shared note. Notes remain with the item after release. Each change checks the expected revision and the current claimant in one database update. Two requests attempting to claim the same item at the same revision can update at most one row between them. A stale release or note edit gets a conflict response, even if the same editor released and reclaimed the item.
+
+The next M3 item adds publication checks. M5 adds snapshots for comparisons over time.
 
 ## Wikimedia sign-in
 
