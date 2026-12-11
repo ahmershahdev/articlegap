@@ -2,6 +2,7 @@ from django.urls import path
 
 from accounts.views import callback, sign_out, start_sign_in
 from gaps.views import gap_run, gap_run_export, gap_search
+from gaps.work_lists import create_work_list, my_work_lists, work_list_detail
 
 urlpatterns = [
     path("", gap_search, name="gap-search"),
@@ -10,8 +11,13 @@ urlpatterns = [
     path("auth/sign-out/", sign_out, name="sign-out"),
     path("runs/<uuid:run_id>/", gap_run, name="gap-run"),
     path(
+        "runs/<uuid:run_id>/work-lists/new/", create_work_list, name="work-list-create"
+    ),
+    path(
         "runs/<uuid:run_id>/export/<str:format_name>/",
         gap_run_export,
         name="gap-run-export",
     ),
+    path("work-lists/", my_work_lists, name="my-work-lists"),
+    path("work-lists/<uuid:list_id>/", work_list_detail, name="work-list-detail"),
 ]

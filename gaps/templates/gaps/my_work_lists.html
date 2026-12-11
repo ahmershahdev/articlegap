@@ -1,0 +1,22 @@
+{% extends "gaps/base.html" %}
+{% block title %}My work lists{% endblock %}
+{% block heading %}<h1>My work lists</h1>{% endblock %}
+{% block content %}
+  <p><a href="{% url 'gap-search' %}">Find article gaps</a></p>
+  {% if not user.is_authenticated %}
+    <p>{% if wikimedia_sign_in_enabled %}Sign in with Wikimedia to see your work lists.{% else %}Wikimedia sign-in is currently unavailable.{% endif %}</p>
+  {% elif page.object_list %}
+  <ul>
+    {% for work_list in page %}
+      <li>
+        <a href="{% url 'work-list-detail' work_list.pk %}">{{ work_list.name }}</a>
+        &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}
+        &middot; {% if work_list.organiser_id == user.pk %}Organiser{% else %}Editor{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% include "gaps/pagination.html" %}
+  {% else %}
+    <p>Create a work list from ranked gaps or join one using its share link.</p>
+  {% endif %}
+{% endblock %}

@@ -1,7 +1,10 @@
 from uuid import uuid4
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
+
+from accounts.models import User
 
 
 class RunStatus(models.TextChoices):
@@ -84,4 +87,45 @@ class GapItemCategory(models.Model):
             models.UniqueConstraint(
                 fields=("item", "key"), name="gap_item_unique_category"
             )
+        ]
+
+
+class WorkListRole(models.TextChoices):
+    ORGANISER = "organiser", "Organiser"
+    EDITOR = "editor", "Editor"
+
+
+class WorkList(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    run = models.ForeignKey(GapRun, on_delete=models.PROTECT)
+    name = models.CharField(max_length=120)
+    organiser = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="organised_lists",
+    )
+    editors = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, related_name="joined_lists", blank=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def role_for(self, user: User) -> WorkListRole | None:
+        if user.pk == self.organiser_id:
+            return WorkListRole.ORGANISER
+        if self.editors.filter(pk=user.pk).exists():
+            return WorkListRole.EDITOR
+        return None
+
+
+class WorkItem(models.Model):
+    work_list = models.ForeignKey(
+        WorkList, on_delete=models.CASCADE, related_name="items"
+    )
+    gap = models.ForeignKey(GapItem, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("work_list", "gap"), name="work_item_unique_gap"
+            ),
         ]

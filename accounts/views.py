@@ -9,6 +9,8 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.sessions.backends.base import UpdateError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
@@ -54,8 +56,13 @@ def sign_in_context(request: HttpRequest) -> dict[str, bool]:
 @never_cache
 @require_POST
 def start_sign_in(request: HttpRequest) -> HttpResponse:
+    destination = request.POST.get("next", "")
+    if not destination.startswith("/") or not url_has_allowed_host_and_scheme(
+        destination, allowed_hosts=set()
+    ):
+        destination = reverse("gap-search")
     if request.user.is_authenticated:
-        return redirect("gap-search")
+        return redirect(destination)
     client = _client()
     if client is None:
         return _sign_in_error(request, "Wikimedia sign-in is unavailable.", 503)
@@ -66,6 +73,7 @@ def start_sign_in(request: HttpRequest) -> HttpResponse:
         "state": state,
         "verifier": verifier,
         "issued": int(time()),
+        "destination": destination,
     }
     return redirect(client.authorization_url(state, verifier))
 
@@ -79,11 +87,12 @@ def callback(request: HttpRequest) -> HttpResponse:
 
 
 def _finish_sign_in(request: HttpRequest) -> HttpResponse:
-    verifier = _take_verifier(request)
-    if verifier is None:
+    pending = _take_sign_in(request)
+    if pending is None:
         return _sign_in_error(
             request, "This sign-in request is invalid or expired. Start again.", 400
         )
+    verifier, destination = pending
     if request.GET.get("error") == "access_denied":
         return _sign_in_error(request, "Wikimedia sign-in was canceled.", 400)
     codes = request.GET.getlist("code")
@@ -105,7 +114,7 @@ def _finish_sign_in(request: HttpRequest) -> HttpResponse:
     if not user.is_active:
         return _sign_in_error(request, "This ArticleGap account is inactive.", 403)
     login(request, user)
-    return redirect("gap-search")
+    return redirect(destination)
 
 
 @never_cache
@@ -115,7 +124,7 @@ def sign_out(request: HttpRequest) -> HttpResponse:
     return redirect("gap-search")
 
 
-def _take_verifier(request: HttpRequest) -> str | None:
+def _take_sign_in(request: HttpRequest) -> tuple[str, str] | None:
     pending = request.session.get(SESSION_KEY)
     states = request.GET.getlist("state")
     if not isinstance(pending, dict) or len(states) != 1 or not states[0].isascii():
@@ -137,7 +146,10 @@ def _take_verifier(request: HttpRequest) -> str | None:
         or not 0 <= time() - issued <= SIGN_IN_TTL
     ):
         return None
-    return verifier
+    destination = pending.get("destination")
+    return verifier, destination if isinstance(destination, str) else reverse(
+        "gap-search"
+    )
 
 
 def _user_for(identity: WikimediaIdentity) -> User:
