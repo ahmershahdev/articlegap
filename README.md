@@ -35,6 +35,8 @@ item. Notes stay on the work list after release and are visible to anyone with i
 worker marks an item published when English Wikipedia links to its target edition and saves the linked title and
 detection date. The progress page shows current claims and publications alongside weekly and per-editor activity.
 Words added are estimates from public revisions, and the page shows how many published items have been checked.
+Use **Download micro-tasks (CSV)** on a work list to export lead paragraph and infobox tasks for unpublished
+items. The CSV includes the source article, target language, work item link, and claim status.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |

@@ -35,7 +35,7 @@ Target: 2027-03-14. An organiser turns a run into a list and a group works throu
 - [x] Claim, release and note an item; two people cannot claim the same item
 - [x] Detect publication from the interlanguage link and mark the item done
 - [x] Progress page: claimed, published, words added, per editor and per week
-- [ ] Micro-task export: small tasks such as a lead paragraph or an infobox
+- [x] Micro-task export: small tasks such as a lead paragraph or an infobox
 
 ## M4 Interface, Urdu and Toolforge launch
 

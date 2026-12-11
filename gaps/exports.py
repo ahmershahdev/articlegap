@@ -13,6 +13,9 @@ WIKI_TEXT_ENTITIES = str.maketrans(
 )
 
 
+type CsvCell = str | int | Decimal | None
+
+
 class ExportRecord(NamedTuple):
     rank: int
     page_id: int
@@ -58,14 +61,20 @@ class CsvBuffer:
 
 
 def csv_rows(rows: Iterable[RankedGap]) -> Iterator[str]:
+    return csv_table(ExportRecord._fields, map(_record, rows))
+
+
+def csv_table(
+    fields: Iterable[str], rows: Iterable[Iterable[CsvCell]]
+) -> Iterator[str]:
     writer = csv.writer(CsvBuffer(), quoting=csv.QUOTE_ALL)
     yield "\ufeff"
-    yield writer.writerow(ExportRecord._fields)
+    yield writer.writerow(fields)
     for row in rows:
-        yield writer.writerow(_csv_cell(value) for value in _record(row))
+        yield writer.writerow(_csv_cell(value) for value in row)
 
 
-def _csv_cell(value: str | int | Decimal | None) -> str | int | Decimal | None:
+def _csv_cell(value: CsvCell) -> CsvCell:
     if isinstance(value, str):
         start = normalize("NFKC", value).lstrip("\ufeff \t\r\n").lstrip()
         if start.startswith(("=", "+", "-", "@")) or value.startswith(
