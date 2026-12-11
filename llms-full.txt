@@ -1,0 +1,64 @@
+# ArticleGap
+
+ArticleGap helps Wikipedia editing groups review and prioritise possible article gaps.
+Start with an English WikiProject and a target edition. A candidate is an assessed
+English article whose resolved page has no interlanguage link to the target at discovery
+time. An article could already exist there without a link, so an editor should check.
+Discovery resolves redirects, excludes disambiguation pages, and allows assessed lists.
+
+## Local run
+
+Install Python 3.14, uv, and Node 22.12 or newer. From the repository root, run
+`uv sync --locked` and `uv run --locked python manage.py migrate`. In the frontend
+directory run `npm ci --ignore-scripts` then `npm run build`. Start the server with
+`uv run --locked python manage.py runserver` and start
+`uv run --locked python manage.py process_gap_runs` in a second terminal.
+Open http://127.0.0.1:8000/ and keep the status link after submitting a job.
+The CLI form is `uv run --locked python manage.py find_gaps Semantic_Web --lang ur`.
+
+## Results
+
+A worker discovers candidates, gathers metadata, and collects pageviews before
+persisting ranks. The default blend is 50% importance, 30% quality, and 20% pageviews.
+Users can inspect contributions, filter by assessment, views, article length and
+category, and export CSV, JSON or wikitext. The history page shows up to 20 completed
+counts for the same project and target. Changes can reflect shifts in WikiProject coverage.
+The interface offers English and Urdu, with right-to-left layout for Urdu.
+
+## Editing groups
+
+An identity-only Wikimedia OAuth consumer enables work list creation and editing.
+An organiser makes a list from a completed run and shares its link. Visitors can
+view the shared list and notes, and signed-in participants can join as editors.
+Organisers and editors can claim an available item. The claimant can save a note
+or release the item. A separate publication check detects target language links.
+The progress page shows activity by week and editor, and word estimates from revisions.
+A micro-task CSV suggests leads and infoboxes for unpublished articles.
+
+## API and data
+
+GET or HEAD /api/v1/runs/{uuid}/ reads a completed run. The JSON contains run metadata,
+pagination and ranked result records. Use page and page_size, where page_size is 1 to
+100, or use the importance, quality, min_views, min_length, max_length and category
+filters. The endpoint reads stored records. Use the UUID from the results page or
+JSON export, and treat a run link as shareable.
+
+SQLite is used for local Django development and MariaDB can be used with production
+settings. The worker uses an expiring lease and checkpoints to resume work. A unique
+run and article pair identifies each candidate. A work item revision coordinates
+claim and note changes. Python tests block network access. The Playwright suite
+uses a local sign-in fixture to test English and Urdu journeys.
+
+## Evidence and policies
+
+The two-project Urdu pilot compared a small author shortlist with three rankings.
+For Semantic Web the default ranking, assessment-only and alphabetical order matched
+one, one and two of three picks. In the bounded Pakistan sample they matched two,
+one and zero. This comparison is exploratory. Use the recorded pool, shortlist and
+method in the repository to reproduce the result.
+
+Source and documentation: https://github.com/ahmershahdev/articlegap
+Ranking report: https://github.com/ahmershahdev/articlegap/blob/main/docs/ranking-pilot.md
+API reference: https://github.com/ahmershahdev/articlegap/blob/main/docs/api.md
+Maintainer: Syed Ahmer Shah | https://ahmershah.dev | support@ahmershah.dev
+License: MIT

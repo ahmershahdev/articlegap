@@ -1,3 +1,5 @@
+<img src="gaps/static/site/logo.png" width="96" height="96" alt="ArticleGap logo: two open pages with a space between them" />
+
 # ArticleGap
 
 Finds important Wikipedia articles that are missing in a language. Pick an English WikiProject and a target
@@ -22,6 +24,8 @@ in July 2024.
 
 The [Urdu ranking pilot](docs/ranking-pilot.md) compares the default ranking with two baselines over
 recorded Semantic Web and Pakistan gap pools. It includes the shortlist misses and the data to repeat the comparison.
+Open **View gap history** on a completed run to compare the 20 most recent counts for the same WikiProject
+and target language. Changes can reflect both new language links and changes to the assessed article pool.
 
 The Django command and results page find articles missing from a target Wikipedia. M2 adds weighted scoring for
 WikiProject importance, article quality, and pageviews, with each contribution visible in the results. Web runs
@@ -53,8 +57,14 @@ See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 ## Stack
 
-Python, Django, MediaWiki Action API, Pageviews API, Wikidata, Vue with Wikimedia's Codex components, pytest,
-Playwright, GitHub Actions, Toolforge.
+| Layer | Technology |
+|---|---|
+| Application and job runner | Python 3.14, Django, Django management commands |
+| Wikimedia data | WikiProject assessments via WP1, MediaWiki Action API, Wikimedia Pageviews API |
+| Interface | Django templates, Vue, Wikimedia Codex, gettext |
+| Persistence | SQLite locally, MariaDB with production settings |
+| Verification | pytest, Playwright, axe, Ruff, mypy, GitHub Actions |
+| Hosting configuration | Gunicorn, WhiteNoise and a Toolforge runbook |
 
 The saved results and work list tables use Vue and Wikimedia Codex when frontend assets are built. Results
 support sorting and client-side pagination. Django renders the initial tables and provides the search, filters,
@@ -63,6 +73,53 @@ work list actions, and exports.
 Use the **English** and **اردو** buttons to switch the interface while keeping the current work list or
 results page. Urdu uses right-to-left layout, independently of the target Wikipedia language.
 After changing the Urdu catalogue, rebuild it with `uvx --from babel==2.19.0 pybabel compile -d locale -D django`.
+
+## Data model
+
+```mermaid
+erDiagram
+    GAP_RUN ||--o| SNAPSHOT : records
+    GAP_RUN ||--o{ GAP_ITEM : ranks
+    GAP_ITEM ||--o{ GAP_ITEM_CATEGORY : has
+    GAP_RUN ||--o{ WORK_LIST : seeds
+    USER ||--o{ WORK_LIST : organises
+    USER }o--o{ WORK_LIST : joins
+    WORK_LIST ||--o{ WORK_ITEM : contains
+    GAP_ITEM ||--o{ WORK_ITEM : identifies
+    USER |o--o{ WORK_ITEM : claims
+    WORK_ITEM ||--o{ WORK_CLAIM : logs
+    WORK_ITEM ||--o{ WORK_CONTRIBUTION : tracks
+    USER |o--o{ WORK_CLAIM : made
+    USER |o--o{ WORK_CONTRIBUTION : authored
+    GAP_RUN {
+        uuid id PK
+        string project
+        string language
+        string status
+    }
+    GAP_ITEM {
+        bigint id PK
+        uuid run_id FK
+        bigint page_id
+        int rank
+    }
+    SNAPSHOT {
+        uuid run_id PK, FK
+        string scope
+        datetime requested_at
+        int gap_count
+    }
+    WORK_ITEM {
+        bigint id PK
+        uuid work_list_id FK
+        bigint gap_id FK
+        bigint claimed_by_id FK
+        bigint revision
+        datetime publication_detected_at
+    }
+```
+
+Run creation counters live in a separate `RunCreationQuota` table, keyed by actor hash and time window.
 
 ## Local development
 
@@ -125,8 +182,12 @@ with the identity-only `mwoauth-authonly` grant. Register the exact HTTPS callba
 public username and central account ID for sign-in.
 [Wikimedia app guidelines](https://meta.wikimedia.org/wiki/OAuth_app_guidelines)
 
-Use a branch and open a PR for each roadmap item. Keep commits focused, and squash-merge after CI passes and review
-threads are resolved. See [AGENTS.md](AGENTS.md) for the change rules.
+## Guides
+
+- [Organiser guide](docs/organiser-guide.md) for running an editing event
+- [Architecture](docs/architecture.md), [API reference](docs/api.md), and [Toolforge runbook](docs/toolforge.md)
+- [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md)
+- [Documentation index for assistants](llms.txt) and [plain-text handbook](llms-full.txt)
 
 ## Out of scope
 
@@ -134,4 +195,4 @@ Machine translation, writing article text, editing Wikipedia on a user's behalf.
 
 ## License
 
-MIT.
+[MIT](LICENSE). Maintained by [Syed Ahmer Shah](https://ahmershah.dev).

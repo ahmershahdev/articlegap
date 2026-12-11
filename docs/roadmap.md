@@ -55,5 +55,5 @@ Target: 2027-05-16. Proof the ranking helps, and a release.
 - [x] Compare rankings with a hand-picked list for two WikiProjects and publish the result, good or bad
 - [x] Gap snapshots over time: is the gap closing?
 - [x] Public read-only API with [documentation](api.md)
-- [ ] User guide for organisers, contributor guide, security policy
+- [x] [Organiser guide](organiser-guide.md), [contributor guide](../CONTRIBUTING.md), and [security policy](../SECURITY.md)
 - [ ] Screenshots, walkthrough video, portfolio page, tagged release v1.0.0
