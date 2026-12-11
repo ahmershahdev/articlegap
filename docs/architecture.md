@@ -23,6 +23,12 @@ Use a descriptive Wikimedia User-Agent with a contact address. Keep request conc
 
 `gaps.sources.mediawiki.MediaWikiClient` implements the `ActionAPI` interface. `iter_query()` streams whole response objects for list and generator queries. `iter_title_query()` does the same for batches of up to 50 titles and finishes each batch's continuation before starting the next. Callers aggregate fragments for a page when a property spans responses. Requests are sequential within each iterator and carry a project contact URL and `maxlag=5`. Transient failures have up to three attempts. If Wikimedia asks for a pause longer than 60 seconds, the client raises so the job can be retried later. [API etiquette](https://www.mediawiki.org/wiki/API:Etiquette) · [Continuation](https://www.mediawiki.org/wiki/API:Continue)
 
+## Pageviews
+
+`PageviewsClient.get_views()` fetches daily user pageviews across all access methods for a canonical English Wikipedia title. The start and end dates are inclusive, using completed UTC days from 2015-07-01 onward. It reports the total observed views and how many days had data. A zero count is a valid observation. A 404 or empty response has no observed total because Wikimedia uses 404 for both zero traffic and unavailable data. [Page view analytics](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html) · [Data availability](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/troubleshooting.html)
+
+The client uses Django's default cache, keyed by the title and exact date window. Complete windows are cached for 24 hours. Partial or empty windows are cached for five minutes so delayed data can be picked up. Malformed responses and request failures are surfaced to the caller.
+
 ## Saved runs and work lists
 
 `Project` identifies an English WikiProject. `Article` identifies a canonical English page. A `GapRun` records the project, target language, timestamp, ranking parameters and progress. Its `GapItem` rows capture article identity, rank and score parts. When M2 moves runs into the background, persist progress at batch boundaries so retries can resume and write each run/article result once. Publish the completed ranking together so a reopened run sees one consistent result.

@@ -7,14 +7,7 @@ from typing import Protocol
 from urllib.parse import quote, urlencode
 from urllib.request import Request
 
-from .http import (
-    MAX_RETRY_DELAY,
-    RETRYABLE_HTTP_STATUSES,
-    USER_AGENT,
-    HTTPResponse,
-    retry_after_seconds,
-    send,
-)
+from .http import USER_AGENT, HTTPTransport, send, send_with_retries
 
 WP1_PROJECTS_URL = "https://api.wp1.openzim.org/v1/projects"
 PAGE_SIZE = 500
@@ -43,7 +36,7 @@ class WP1Client:
     def __init__(
         self,
         *,
-        transport: Callable[[Request, float], HTTPResponse] = send,
+        transport: HTTPTransport = send,
         wait: Callable[[float], None] = sleep,
     ) -> None:
         self._transport = transport
@@ -74,32 +67,15 @@ class WP1Client:
             page += 1
 
     def _fetch(self, request: Request, project: str) -> bytes:
-        attempt = 1
-        while True:
-            retry_after = None
-            try:
-                response = self._transport(request, 15)
-            except (OSError, HTTPException) as cause:
-                error = WP1Error("WP1 request failed.")
-                error.__cause__ = cause
-            else:
-                if response.status == 200:
-                    return response.body
-                if response.status == 404:
-                    raise ProjectNotFound(
-                        f"WP1 does not track a project named {project!r}."
-                    )
-                error = WP1Error(f"WP1 returned HTTP {response.status}.")
-                if response.status not in RETRYABLE_HTTP_STATUSES:
-                    raise error
-                retry_after = response.retry_after
-            if attempt == 3:
-                raise error
-            wait_seconds = max(2 ** (attempt - 1), retry_after_seconds(retry_after))
-            if wait_seconds > MAX_RETRY_DELAY:
-                raise error
-            self._wait(wait_seconds)
-            attempt += 1
+        try:
+            response = send_with_retries(request, self._transport, self._wait)
+        except (OSError, HTTPException) as error:
+            raise WP1Error("WP1 request failed.") from error
+        if response.status == 200:
+            return response.body
+        if response.status == 404:
+            raise ProjectNotFound(f"WP1 does not track a project named {project!r}.")
+        raise WP1Error(f"WP1 returned HTTP {response.status}.")
 
 
 def _article_page(body: bytes, page: int) -> tuple[list[object], int]:

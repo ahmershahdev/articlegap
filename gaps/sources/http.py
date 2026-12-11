@@ -1,6 +1,8 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -16,6 +18,9 @@ class HTTPResponse:
     retry_after: str | None = None
 
 
+type HTTPTransport = Callable[[Request, float], HTTPResponse]
+
+
 def send(request: Request, timeout: float) -> HTTPResponse:
     try:
         with urlopen(request, timeout=timeout) as response:
@@ -27,6 +32,27 @@ def send(request: Request, timeout: float) -> HTTPResponse:
             return HTTPResponse(
                 error.code, retry_after=error.headers.get("Retry-After")
             )
+
+
+def send_with_retries(
+    request: Request, transport: HTTPTransport, wait: Callable[[float], None]
+) -> HTTPResponse:
+    attempt = 1
+    while True:
+        delay: float = 2 ** (attempt - 1)
+        try:
+            response = transport(request, 15)
+        except OSError, HTTPException:
+            if attempt == 3:
+                raise
+        else:
+            if attempt == 3 or response.status not in RETRYABLE_HTTP_STATUSES:
+                return response
+            delay = max(delay, retry_after_seconds(response.retry_after))
+            if delay > MAX_RETRY_DELAY:
+                return response
+        wait(delay)
+        attempt += 1
 
 
 def retry_after_seconds(value: str | None) -> float:
