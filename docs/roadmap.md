@@ -22,7 +22,7 @@ Target: 2027-02-14. Rankings a person can trust and reopen without new API calls
 - [x] Pageviews client with caching and a date window
 - [x] Score = importance + quality + pageviews, with adjustable weights and the parts shown per article
 - [x] Background runs with progress, cancel, retry and resume
-- [ ] Filters: importance, quality class, minimum views, article length, topic category
+- [x] Filters: importance, quality class, minimum views, article length, topic category
 - [ ] CSV and JSON export, and a wikitext table to paste on a wiki page
 - [ ] Measure one large WikiProject end to end and record the time and number of API calls
 

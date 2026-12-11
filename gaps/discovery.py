@@ -10,6 +10,7 @@ class GapCandidate:
     title: str
     importance: str
     quality: str
+    length_bytes: int | None = None
 
 
 def find_gaps(

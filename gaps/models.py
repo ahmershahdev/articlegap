@@ -14,6 +14,7 @@ class RunStatus(models.TextChoices):
 
 class RunPhase(models.TextChoices):
     DISCOVERY = "discovery", "Finding gaps"
+    METADATA = "metadata", "Loading article metadata"
     PAGEVIEWS = "pageviews", "Checking pageviews"
     RANKING = "ranking", "Ranking gaps"
 
@@ -51,6 +52,8 @@ class GapItem(models.Model):
     title = models.CharField(max_length=255)
     importance = models.CharField(max_length=255)
     quality = models.CharField(max_length=255)
+    length_bytes = models.PositiveIntegerField(null=True)
+    metadata_checked = models.BooleanField(default=False)
     total_views = models.PositiveBigIntegerField(null=True)
     observed_days = models.PositiveSmallIntegerField(null=True)
     rank = models.PositiveIntegerField(null=True)
@@ -59,6 +62,7 @@ class GapItem(models.Model):
     pageviews_score = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
     class Meta:
+        indexes = [models.Index(fields=("run", "metadata_checked"))]
         constraints = [
             models.UniqueConstraint(
                 fields=("run", "page_id"), name="gap_item_unique_page"
@@ -66,4 +70,18 @@ class GapItem(models.Model):
             models.UniqueConstraint(
                 fields=("run", "rank"), name="gap_item_unique_rank"
             ),
+        ]
+
+
+class GapItemCategory(models.Model):
+    item = models.ForeignKey(
+        GapItem, on_delete=models.CASCADE, related_name="categories"
+    )
+    key = models.CharField(max_length=512, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("item", "key"), name="gap_item_unique_category"
+            )
         ]

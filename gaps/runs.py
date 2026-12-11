@@ -10,17 +10,18 @@ from django.db.models import F, Q, QuerySet
 from django.utils import timezone
 
 from .discovery import GapCandidate
-from .models import GapItem, GapRun, RunPhase, RunStatus
+from .models import GapItem, GapItemCategory, GapRun, RunPhase, RunStatus
 from .ranking import RankedGap, ScoreParts, ScoreWeights, rank_gaps
 from .services import discover_project, pageview_window
 from .sources.http import HTTPResponse, send
-from .sources.mediawiki import MediaWikiError
+from .sources.mediawiki import QUERY_BATCH_SIZE, MediaWikiClient, MediaWikiError
 from .sources.pageviews import (
     PageviewsClient,
     PageviewsError,
     PageviewsSource,
     PageviewStats,
 )
+from .sources.wikipedia import ArticleMetadata, EnglishWikipedia
 from .sources.wp1 import WP1Error
 
 LEASE_DURATION = timedelta(minutes=5)
@@ -88,6 +89,10 @@ class RunClaim:
         if not self.owned().update(lease_expires_at=timezone.now() + LEASE_DURATION):
             raise ClaimLost
 
+    def set_phase(self, phase: RunPhase) -> None:
+        if not self.owned().update(phase=phase):
+            raise ClaimLost
+
     def finish(self, status: RunStatus, error: str = "") -> None:
         self.owned().update(
             status=status, error=error, lease_token=None, lease_expires_at=None
@@ -126,14 +131,14 @@ def process_run(claim: RunClaim) -> None:
 
     run = claim.run
     try:
-        phase = run.phase
-        if phase == RunPhase.DISCOVERY:
+        if run.phase == RunPhase.DISCOVERY:
             claim.renew()
             candidates = discover_project(
                 run.project, run.language, transport=transport
             )
-            phase = _save_candidates(claim, candidates)
-        if phase == RunPhase.PAGEVIEWS:
+            _save_candidates(claim, candidates)
+        _collect_metadata(claim, EnglishWikipedia(MediaWikiClient(transport=transport)))
+        if run.pageviews_weight:
             _collect_views(claim, PageviewsClient(transport=transport))
         _publish(claim)
     except ClaimLost:
@@ -150,7 +155,7 @@ def process_run(claim: RunClaim) -> None:
 
 
 @transaction.atomic
-def _save_candidates(claim: RunClaim, candidates: list[GapCandidate]) -> RunPhase:
+def _save_candidates(claim: RunClaim, candidates: list[GapCandidate]) -> None:
     claim.renew()
     GapItem.objects.bulk_create(
         [
@@ -165,24 +170,53 @@ def _save_candidates(claim: RunClaim, candidates: list[GapCandidate]) -> RunPhas
         ],
         batch_size=500,
     )
-    phase = (
-        RunPhase.PAGEVIEWS
-        if candidates and claim.run.pageviews_weight
-        else RunPhase.RANKING
-    )
+    phase = RunPhase.METADATA if candidates else RunPhase.RANKING
     GapRun.objects.filter(pk=claim.run.pk).update(
         phase=phase, candidate_count=len(candidates)
     )
-    return phase
+
+
+def _collect_metadata(claim: RunClaim, source: EnglishWikipedia) -> None:
+    pending = GapItem.objects.filter(run=claim.run, metadata_checked=False).order_by(
+        "pk"
+    )
+    batch = list(pending[:QUERY_BATCH_SIZE])
+    if batch:
+        claim.set_phase(RunPhase.METADATA)
+    while batch:
+        metadata = source.article_metadata(item.page_id for item in batch)
+        _save_metadata(claim, batch, metadata)
+        batch = list(pending[:QUERY_BATCH_SIZE])
+
+
+@transaction.atomic
+def _save_metadata(
+    claim: RunClaim, items: list[GapItem], metadata: dict[int, ArticleMetadata]
+) -> None:
+    claim.renew()
+    categories: list[GapItemCategory] = []
+    for item in items:
+        result = metadata[item.page_id]
+        item.metadata_checked = True
+        item.length_bytes = result.length_bytes
+        categories.extend(
+            GapItemCategory(item=item, key=key) for key in result.categories
+        )
+    GapItem.objects.bulk_update(items, ("metadata_checked", "length_bytes"))
+    GapItemCategory.objects.bulk_create(categories, batch_size=500)
 
 
 def _collect_views(claim: RunClaim, source: PageviewsSource) -> None:
     run = claim.run
     pending = GapItem.objects.filter(run=run, observed_days__isnull=True).order_by("pk")
-    while batch := list(pending[:50]):
+    batch = list(pending[:50])
+    if batch:
+        claim.set_phase(RunPhase.PAGEVIEWS)
+    while batch:
         for item in batch:
             stats = source.get_views(item.title, run.window_start, run.window_end)
             _save_views(claim, item, stats)
+        batch = list(pending[:50])
 
 
 @transaction.atomic
@@ -201,8 +235,7 @@ def _save_views(claim: RunClaim, item: GapItem, stats: PageviewStats) -> None:
 def _publish(claim: RunClaim) -> None:
     run = claim.run
     claim.renew()
-    if not claim.owned().update(phase=RunPhase.RANKING):
-        raise ClaimLost
+    claim.set_phase(RunPhase.RANKING)
     items = {item.page_id: item for item in GapItem.objects.filter(run=run)}
     requested_days = (run.window_end - run.window_start).days + 1
     observations = {
@@ -236,9 +269,15 @@ def _publish(claim: RunClaim) -> None:
         )
 
 
-def saved_results(run: GapRun) -> Iterator[RankedGap]:
+def saved_items(run: GapRun) -> QuerySet[GapItem]:
+    return GapItem.objects.filter(run=run, rank__isnull=False).order_by("rank")
+
+
+def saved_results(
+    run: GapRun, *, items: QuerySet[GapItem] | None = None
+) -> Iterator[RankedGap]:
     requested_days = (run.window_end - run.window_start).days + 1
-    for item in GapItem.objects.filter(run=run, rank__isnull=False).order_by("rank"):
+    for item in saved_items(run) if items is None else items:
         assert item.rank is not None
         yield RankedGap(
             item.rank,
@@ -249,7 +288,9 @@ def saved_results(run: GapRun) -> Iterator[RankedGap]:
 
 
 def _candidate(item: GapItem) -> GapCandidate:
-    return GapCandidate(item.page_id, item.title, item.importance, item.quality)
+    return GapCandidate(
+        item.page_id, item.title, item.importance, item.quality, item.length_bytes
+    )
 
 
 def _observation(item: GapItem, requested_days: int) -> PageviewStats | None:

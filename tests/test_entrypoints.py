@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from datetime import date
 from io import StringIO
 
@@ -9,7 +10,12 @@ from django.test import Client
 from gaps.discovery import GapCandidate
 from gaps.sources.mediawiki import MediaWikiError
 from gaps.sources.pageviews import PageviewsError, PageviewStats
-from gaps.sources.wikipedia import ArticleSource, UnsupportedLanguage
+from gaps.sources.wikipedia import (
+    ArticleMetadata,
+    ArticleSource,
+    EnglishWikipedia,
+    UnsupportedLanguage,
+)
 from gaps.sources.wp1 import AssessmentSource, ProjectNotFound
 
 HEADER = (
@@ -34,6 +40,13 @@ def stub_discovery(
         return result
 
     monkeypatch.setattr("gaps.services.find_gaps", discover)
+
+    def metadata(
+        source: EnglishWikipedia, page_ids: Iterable[int]
+    ) -> dict[int, ArticleMetadata]:
+        return {page_id: ArticleMetadata(1234, frozenset()) for page_id in page_ids}
+
+    monkeypatch.setattr(EnglishWikipedia, "article_metadata", metadata)
 
 
 class FakePageviews:
