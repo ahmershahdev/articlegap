@@ -66,7 +66,7 @@ uv run --locked python manage.py find_gaps Semantic_Web --lang ur
 uv run --locked python manage.py runserver
 ```
 
-To build the frontend assets, use Node.js 22.12 or newer. Run `npm ci` and `npm run build` from
+To build the frontend assets, use Node.js 22.12 or newer. Run `npm ci --ignore-scripts` and `npm run build` from
 `frontend/`. Run `npm test` there for the frontend unit tests.
 
 For web runs, leave a worker running in a second terminal with `uv run --locked python manage.py process_gap_runs`.

@@ -78,8 +78,8 @@
         </nav>
         {% if results %}
           <p>{{ results|length }} article{{ results|length|pluralize }}.{% if run.pageviews_weight %} Pageview window {{ run.window_start|date:'Y-m-d' }} to {{ run.window_end|date:'Y-m-d' }} UTC.{% endif %}</p>
-          <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0" data-codex-table data-paginate>
-            <table>
+          <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
+            <table data-codex-table data-paginate>
               <thead>
                 <tr>
                   <th scope="col" data-sort-number>Rank</th>

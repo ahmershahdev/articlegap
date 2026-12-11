@@ -20,8 +20,8 @@ function cellContent(node) {
   return h(node.localName, attributes, Array.from(node.childNodes, cellContent));
 }
 
-function mountTable(region) {
-  const table = region.querySelector('table');
+function mountTable(table) {
+  const region = table.parentElement;
   const columns = Array.from(table.tHead.rows[0].cells, (cell, index) => ({
     id: String(index),
     label: cell.textContent.trim(),
@@ -47,7 +47,7 @@ function mountTable(region) {
       hideCaption: true,
       columns,
       data: sortRows(rows, sort.value),
-      paginate: region.hasAttribute('data-paginate') && rows.length > 50,
+      paginate: table.hasAttribute('data-paginate') && rows.length > 50,
       paginationSizeDefault: 50,
       paginationSizeOptions: [20, 50, 100].map((value) => ({ value, label: String(value) })),
       sort: sort.value,
@@ -58,4 +58,4 @@ function mountTable(region) {
   if (mount.querySelector('table')) table.hidden = true;
 }
 
-for (const region of document.querySelectorAll('[data-codex-table]')) mountTable(region);
+for (const table of document.querySelectorAll('[data-codex-table]')) mountTable(table);
