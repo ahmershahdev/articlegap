@@ -13,7 +13,7 @@ Target: 2027-01-31. A command and one page that list the missing articles of a W
 - [x] Find articles without an interlanguage link to the target language; handle redirects and disambiguation pages
 - [x] First ranking by importance, then quality
 - [x] `find_gaps <project> --lang ur` command and a server-rendered results page
-- [ ] Recorded fixtures for one small and one large WikiProject
+- [x] Recorded fixtures for one small and one large WikiProject
 
 ## M2 Ranking, filters and saved runs
 
