@@ -42,7 +42,7 @@ Target: 2027-03-14. An organiser turns a run into a list and a group works throu
 Target: 2027-04-18. A public tool people can use in Urdu.
 
 - [x] Vue and Codex front end for results and work lists
-- [ ] English and Urdu interface, right-to-left layout, Urdu strings checked by the owner
+- [x] English and Urdu interface, right-to-left layout, Urdu strings checked by the owner
 - [ ] Accessibility pass with keyboard and screen reader, automated checks in CI
 - [ ] Deploy to Toolforge: database, jobs, OAuth consumer, health page
 - [ ] Rate limits and an abuse check on run creation

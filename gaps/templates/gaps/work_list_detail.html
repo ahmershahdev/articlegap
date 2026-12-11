@@ -1,39 +1,41 @@
 {% extends "gaps/base.html" %}
+{% load i18n %}
 {% block assets %}{% include "gaps/codex_assets.html" %}{% endblock %}
 {% block title %}{{ work_list.name }}{% endblock %}
 {% block heading %}<h1>{{ work_list.name }}</h1>{% endblock %}
 {% block content %}
-  <p><a href="{% url 'gap-run' work_list.run_id %}">Source run</a> &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}</p>
-  <p>Organised by {{ work_list.organiser.wikimedia_username|default:"an ArticleGap user" }}.</p>
-  <nav class="export-links" aria-label="Work list actions">
-    <a href="{% url 'work-list-progress' work_list.pk %}">View progress</a>
-    <a href="{% url 'work-list-micro-tasks' work_list.pk %}">Download micro-tasks (CSV)</a>
+  {% translate "an ArticleGap user" as fallback_organiser %}
+  <p><a href="{% url 'gap-run' work_list.run_id %}">{% translate "Source run" %}</a> &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}</p>
+  <p>{% blocktranslate with organiser=work_list.organiser.wikimedia_username|default:fallback_organiser %}Organised by {{ organiser }}.{% endblocktranslate %}</p>
+  <nav class="export-links" aria-label="{% translate "Work list actions" %}">
+    <a href="{% url 'work-list-progress' work_list.pk %}">{% translate "View progress" %}</a>
+    <a href="{% url 'work-list-micro-tasks' work_list.pk %}">{% translate "Download micro-tasks (CSV)" %}</a>
   </nav>
-  <label for="share-url">Share link</label>
+  <label for="share-url">{% translate "Share link" %}</label>
   <input id="share-url" type="url" value="{{ share_url }}" readonly aria-describedby="share-hint">
-  <p class="hint" id="share-hint">Anyone with this link can view the list.</p>
+  <p class="hint" id="share-hint">{% translate "Anyone with this link can view the list." %}</p>
 
   {% if role %}
-    <p>Your role is {{ role.label|lower }}.</p>
+    <p>{% blocktranslate with label=role.label|lower %}Your role is {{ label }}.{% endblocktranslate %}</p>
   {% elif user.is_authenticated %}
     <form class="run-actions" action="{% url 'work-list-detail' work_list.pk %}" method="post">
       {% csrf_token %}
-      <button type="submit">Join as an editor</button>
+      <button type="submit">{% translate "Join as an editor" %}</button>
     </form>
   {% elif wikimedia_sign_in_enabled %}
-    <p>Sign in with Wikimedia to join as an editor.</p>
+    <p>{% translate "Sign in with Wikimedia to join as an editor." %}</p>
   {% endif %}
 
   <section aria-labelledby="work-items-heading">
-    <h2 id="work-items-heading">Articles</h2>
-    <p>{{ page.paginator.count }} article{{ page.paginator.count|pluralize }}.</p>
-    <div class="table-wrap" role="region" aria-label="Work list articles">
+    <h2 id="work-items-heading">{% translate "Articles" %}</h2>
+    <p>{% blocktranslate count count=page.paginator.count %}{{ count }} article.{% plural %}{{ count }} articles.{% endblocktranslate %}</p>
+    <div class="table-wrap" role="region" aria-label="{% translate "Work list articles" %}">
       <table data-codex-table>
         <thead>
           <tr>
-            <th scope="col">Saved rank</th>
-            <th scope="col">English article</th>
-            <th scope="col">Status</th>
+            <th scope="col">{% translate "Saved rank" %}</th>
+            <th scope="col">{% translate "English article" %}</th>
+            <th scope="col">{% translate "Status" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -43,7 +45,7 @@
               <td><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">{{ item.gap.title }}</a></td>
               <td>
                 {% include "gaps/work_item_status.html" %}
-                <small><a href="{% url 'work-item-detail' work_list.pk item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="View work item for {{ item.gap.title }}">View work item</a></small>
+                <small><a href="{% url 'work-item-detail' work_list.pk item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="{% blocktranslate with title=item.gap.title %}View work item for {{ title }}{% endblocktranslate %}">{% translate "View work item" %}</a></small>
               </td>
             </tr>
           {% endfor %}

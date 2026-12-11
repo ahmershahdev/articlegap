@@ -1,7 +1,9 @@
+{% load i18n %}
+{% translate "an ArticleGap user" as fallback_organiser %}
 {% if item.publication_detected_at %}
-  <span data-codex-chip="success">Published</span>
+  <span data-codex-chip="success">{% translate "Published" %}</span>
 {% elif item.claimed_by_id %}
-  Claimed by {{ item.claimed_by.wikimedia_username|default:"an ArticleGap user" }}
+  {% blocktranslate with claimant=item.claimed_by.wikimedia_username|default:fallback_organiser %}Claimed by {{ claimant }}{% endblocktranslate %}
 {% else %}
-  Available
+  {% translate "Available" %}
 {% endif %}

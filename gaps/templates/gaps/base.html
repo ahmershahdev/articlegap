@@ -1,5 +1,8 @@
+{% load i18n %}
 <!doctype html>
-<html lang="en">
+{% get_current_language as current_language %}
+{% get_current_language_bidi as is_rtl %}
+<html lang="{{ current_language }}" dir="{% if is_rtl %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -50,16 +53,16 @@
     button { justify-self: start; border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
     button:hover { background: #0a3e36; }
     :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }
-    .errorlist { color: #94312f; padding-left: 1.25rem; margin: .25rem 0 .5rem; }
+    .errorlist { color: #94312f; padding-inline-start: 1.25rem; margin: .25rem 0 .5rem; }
     section { margin-top: 2rem; }
     .page-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
     .export-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; background: #fff; text-align: left; }
+    table { width: 100%; border-collapse: collapse; background: #fff; text-align: start; }
     th, td { border-bottom: 1px solid #c5d0d1; padding: .65rem .75rem; }
     thead { background: #e8efee; }
     .weekly-progress { margin-top: 1rem; }
-    .weekly-progress caption { padding: .5rem .75rem; text-align: left; font-weight: 650; }
+    .weekly-progress caption { padding: .5rem .75rem; text-align: start; font-weight: 650; }
     td small { display: block; color: #3c515d; }
     a { color: #15554c; text-underline-offset: .15em; }
   </style>
@@ -68,18 +71,24 @@
   <main>
     <header>
       {% block heading %}{% endblock %}
+      <form method="post" action="{% url 'set_language' %}" class="run-actions" aria-label="{% translate "Interface language" %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="en" lang="en" aria-pressed="{% if current_language == 'en' %}true{% else %}false{% endif %}">English</button>
+        <button type="submit" name="language" value="ur" lang="ur" aria-pressed="{% if current_language == 'ur' %}true{% else %}false{% endif %}">اردو</button>
+      </form>
       {% if user.is_authenticated %}
         <form class="run-actions" method="post" action="{% url 'sign-out' %}">
           {% csrf_token %}
           <span>{{ user.wikimedia_username|default:user.username }}</span>
-          <a href="{% url 'my-work-lists' %}">My work lists</a>
-          <button type="submit">Sign out</button>
+          <a href="{% url 'my-work-lists' %}">{% translate "My work lists" %}</a>
+          <button type="submit">{% translate "Sign out" %}</button>
         </form>
       {% elif wikimedia_sign_in_enabled %}
         <form class="run-actions" method="post" action="{% url 'wikimedia-sign-in' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit">Sign in with Wikimedia</button>
+          <button type="submit">{% translate "Sign in with Wikimedia" %}</button>
         </form>
       {% endif %}
     </header>

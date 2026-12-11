@@ -1,6 +1,12 @@
+{% load i18n %}
 {% load static codex_ui %}
+{% get_current_language_bidi as is_rtl %}
 {% codex_ready as frontend_ready %}
 {% if frontend_ready %}
-  <link rel="stylesheet" href="{% static 'articlegap/ui.css' %}">
+  {% if is_rtl %}
+    <link rel="stylesheet" href="{% static 'articlegap/ui-rtl.css' %}">
+  {% else %}
+    <link rel="stylesheet" href="{% static 'articlegap/ui.css' %}">
+  {% endif %}
   <script type="module" src="{% static 'articlegap/ui.js' %}"></script>
 {% endif %}

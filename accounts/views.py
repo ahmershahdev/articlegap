@@ -11,6 +11,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
@@ -65,7 +66,7 @@ def start_sign_in(request: HttpRequest) -> HttpResponse:
         return redirect(destination)
     client = _client()
     if client is None:
-        return _sign_in_error(request, "Wikimedia sign-in is unavailable.", 503)
+        return _sign_in_error(request, _("Wikimedia sign-in is unavailable."), 503)
 
     state = token_urlsafe(32)
     verifier = token_urlsafe(48)
@@ -90,29 +91,29 @@ def _finish_sign_in(request: HttpRequest) -> HttpResponse:
     pending = _take_sign_in(request)
     if pending is None:
         return _sign_in_error(
-            request, "This sign-in request is invalid or expired. Start again.", 400
+            request, _("This sign-in request is invalid or expired. Start again."), 400
         )
     verifier, destination = pending
     if request.GET.get("error") == "access_denied":
-        return _sign_in_error(request, "Wikimedia sign-in was canceled.", 400)
+        return _sign_in_error(request, _("Wikimedia sign-in was canceled."), 400)
     codes = request.GET.getlist("code")
     if "error" in request.GET or len(codes) != 1 or not codes[0]:
         return _sign_in_error(
-            request, "Wikimedia did not complete sign-in. Start again.", 400
+            request, _("Wikimedia did not complete sign-in. Start again."), 400
         )
     client = _client()
     if client is None:
-        return _sign_in_error(request, "Wikimedia sign-in is unavailable.", 503)
+        return _sign_in_error(request, _("Wikimedia sign-in is unavailable."), 503)
 
     try:
         identity = client.identity(codes[0], verifier)
     except WikimediaOAuthError:
         return _sign_in_error(
-            request, "Could not verify your Wikimedia account. Try again.", 502
+            request, _("Could not verify your Wikimedia account. Try again."), 502
         )
     user = _user_for(identity)
     if not user.is_active:
-        return _sign_in_error(request, "This ArticleGap account is inactive.", 403)
+        return _sign_in_error(request, _("This ArticleGap account is inactive."), 403)
     login(request, user)
     return redirect(destination)
 

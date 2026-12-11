@@ -5,6 +5,7 @@ from uuid import UUID
 from django.http import HttpRequest, StreamingHttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_safe
 
 from .exports import csv_table
@@ -13,11 +14,13 @@ from .models import WorkItem, WorkList
 TASKS = (
     (
         "lead",
-        "Draft a short lead paragraph in the target language and cite reliable sources.",
+        _(
+            "Draft a short lead paragraph in the target language and cite reliable sources."
+        ),
     ),
     (
         "infobox",
-        "Choose a suitable infobox and gather sourced values for its key fields.",
+        _("Choose a suitable infobox and gather sourced values for its key fields."),
     ),
 )
 
@@ -50,7 +53,7 @@ def _task_rows(
                 work_item_url,
                 status,
                 task_type,
-                instruction,
+                str(instruction),
             )
 
 

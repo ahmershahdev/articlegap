@@ -1,0 +1,471 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: ArticleGap\n"
+"Language: ur\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(checked)s of %(total)s articles checked for pageviews"
+msgstr "%(total)s میں سے %(checked)s مضامین کے مشاہدات دیکھے گئے"
+
+msgid "%(checked)s of %(total)s published items checked for word estimates."
+msgstr "%(total)s میں سے %(checked)s شائع شدہ کاموں میں الفاظ کا تخمینہ لگایا گیا۔"
+
+msgid "%(count)s article."
+msgid_plural "%(count)s articles."
+msgstr[0] "%(count)s مضمون۔"
+msgstr[1] "%(count)s مضامین۔"
+
+msgid "%(count)s currently claimed"
+msgstr "%(count)s اس وقت کسی کے ذمے"
+
+msgid "%(count)s published"
+msgstr "%(count)s شائع شدہ"
+
+msgid "%(count)s work item"
+msgid_plural "%(count)s work items"
+msgstr[0] "%(count)s کام"
+msgstr[1] "%(count)s کام"
+
+msgid "%(metadata_checked)s of %(total)s articles checked for length and categories"
+msgstr "%(total)s میں سے %(metadata_checked)s مضامین کی لمبائی اور زمرے دیکھے گئے"
+
+msgid "%(observed)s of %(total)s days"
+msgstr "%(total)s میں سے %(observed)s دن"
+
+msgid "%(words)s estimated words added"
+msgstr "تقریباً %(words)s الفاظ شامل ہوئے"
+
+msgid "Active claims"
+msgstr "موجودہ ذمہ داریاں"
+
+msgid "Any importance"
+msgstr "تمام درجاتِ اہمیت"
+
+msgid "Any quality class"
+msgstr "معیار کے تمام درجے"
+
+msgid "Anyone with the share link can view it."
+msgstr "جس کے پاس اشتراک کا لنک ہو وہ اسے دیکھ سکتا ہے۔"
+
+msgid "Anyone with the work list link can read this note."
+msgstr "جس کے پاس کام کی فہرست کا لنک ہو وہ یہ نوٹ پڑھ سکتا ہے۔"
+
+msgid "Anyone with this link can view the list."
+msgstr "جس کے پاس یہ لنک ہو وہ فہرست دیکھ سکتا ہے۔"
+
+msgid "Apply filters"
+msgstr "فلٹر لگائیں"
+
+msgid "ArticleGap editor"
+msgstr "ArticleGap مدیر"
+
+msgid "ArticleGap sign-in"
+msgstr "ArticleGap میں داخلہ"
+
+msgid "Articles"
+msgstr "مضامین"
+
+msgid "Available"
+msgstr "دستیاب"
+
+msgid "Back to %(name)s"
+msgstr "%(name)s پر واپس جائیں"
+
+msgid "Back to ranked gaps"
+msgstr "ترجیحی نتائج پر واپس جائیں"
+
+msgid "By editor"
+msgstr "مدیر کے لحاظ سے"
+
+msgid "By week"
+msgstr "ہفتے کے لحاظ سے"
+
+msgid "Cancel run"
+msgstr "تلاش منسوخ کریں"
+
+msgid "Canceled"
+msgstr "منسوخ"
+
+msgid "Checking pageviews"
+msgstr "صفحوں کے مشاہدات دیکھے جا رہے ہیں"
+
+msgid "Choose a supported run action."
+msgstr "تلاش کے لیے دستیاب کارروائی منتخب کریں۔"
+
+msgid "Claim"
+msgstr "اپنے ذمے لیں"
+
+msgid "Claim item"
+msgstr "کام اپنے ذمے لیں"
+
+msgid "Claimed by %(claimant)s"
+msgstr "%(claimant)s کے ذمے"
+
+msgid "Claims"
+msgstr "ذمہ داریاں"
+
+msgid "Clear filters"
+msgstr "فلٹر صاف کریں"
+
+msgid "Completed"
+msgstr "مکمل"
+
+msgid "Correct the filters on the results page before creating a work list."
+msgstr "کام کی فہرست بنانے سے پہلے نتائج کے صفحے پر فلٹر درست کریں۔"
+
+msgid "Could not verify your Wikimedia account. Try again."
+msgstr "آپ کے ویکی میڈیا کھاتے کی تصدیق نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
+
+msgid "Create a work list"
+msgstr "کام کی فہرست بنائیں"
+
+msgid "Create a work list from ranked gaps or join one using its share link."
+msgstr "ترجیحی نتائج سے کام کی فہرست بنائیں یا اشتراک کے لنک سے کسی فہرست میں شامل ہوں۔"
+
+msgid "Create work list"
+msgstr "کام کی فہرست بنائیں"
+
+msgid "Current status"
+msgstr "موجودہ حالت"
+
+msgid "Detected %(date)s UTC"
+msgstr "%(date)s کو معلوم ہوا، عالمی معیاری وقت"
+
+msgid "Download CSV"
+msgstr "CSV ڈاؤن لوڈ کریں"
+
+msgid "Download JSON"
+msgstr "JSON ڈاؤن لوڈ کریں"
+
+msgid "Download micro-tasks (CSV)"
+msgstr "مختصر کام ڈاؤن لوڈ کریں (CSV)"
+
+msgid "Editor"
+msgstr "مدیر"
+
+msgid "English article"
+msgstr "انگریزی مضمون"
+
+msgid "Enter a category name."
+msgstr "زمرے کا نام درج کریں۔"
+
+msgid "Exact Wikipedia category, with or without the Category: prefix."
+msgstr "ویکیپیڈیا کے زمرے کا درست نام درج کریں۔ Category: سابقہ اختیاری ہے۔"
+
+msgid "Exports are available when the run is complete."
+msgstr "تلاش مکمل ہونے پر فائلیں ڈاؤن لوڈ کی جا سکتی ہیں۔"
+
+msgid "Failed"
+msgstr "ناکام"
+
+msgid "Filter results"
+msgstr "نتائج چھانٹیں"
+
+msgid "Find article gaps"
+msgstr "غیر موجود مضامین تلاش کریں"
+
+msgid "Find ranked gaps for an English WikiProject in another language edition of Wikipedia."
+msgstr "انگریزی ویکی منصوبے کے وہ مضامین ترجیحی ترتیب میں تلاش کریں جو ویکیپیڈیا کی کسی دوسری زبان میں موجود نہیں۔"
+
+msgid "Finding gaps"
+msgstr "غیر موجود مضامین تلاش کیے جا رہے ہیں"
+
+msgid "Importance"
+msgstr "اہمیت"
+
+msgid "Interface language"
+msgstr "انٹرفیس کی زبان"
+
+msgid "Join as an editor"
+msgstr "مدیر کے طور پر شامل ہوں"
+
+msgid "Join the work list"
+msgstr "کام کی فہرست میں شامل ہوں"
+
+msgid "Join the work list to change this item."
+msgstr "اس کام کو بدلنے کے لیے فہرست میں شامل ہوں۔"
+
+msgid "Length (bytes)"
+msgstr "لمبائی (بائٹس)"
+
+msgid "Loading article metadata"
+msgstr "مضامین کی معلومات حاصل کی جا رہی ہیں"
+
+msgid "Maximum length (bytes)"
+msgstr "زیادہ سے زیادہ لمبائی (بائٹس)"
+
+msgid "Maximum length must be at least the minimum length."
+msgstr "زیادہ سے زیادہ لمبائی کم از کم لمبائی سے کم نہیں ہو سکتی۔"
+
+msgid "Minimum length (bytes)"
+msgstr "کم از کم لمبائی (بائٹس)"
+
+msgid "Minimum views"
+msgstr "کم از کم مشاہدات"
+
+msgid "My work lists"
+msgstr "میری کام کی فہرستیں"
+
+msgid "New run"
+msgstr "نئی تلاش"
+
+msgid "Next page"
+msgstr "اگلا صفحہ"
+
+msgid "No articles match this selection."
+msgstr "اس انتخاب سے کوئی مضمون نہیں ملا۔"
+
+msgid "No gaps found for this project and language."
+msgstr "اس منصوبے اور زبان کے لیے کوئی غیر موجود مضمون نہیں ملا۔"
+
+msgid "No gaps match these filters."
+msgstr "ان فلٹرز سے کوئی غیر موجود مضمون نہیں ملا۔"
+
+msgid "No weekly activity has been recorded yet."
+msgstr "ابھی کوئی ہفتہ وار سرگرمی درج نہیں ہوئی۔"
+
+msgid "Organised by %(organiser)s."
+msgstr "منتظم: %(organiser)s۔"
+
+msgid "Organiser"
+msgstr "منتظم"
+
+msgid "Page %(number)s of %(total)s"
+msgstr "صفحہ %(number)s از %(total)s"
+
+msgid "Pageview window %(start)s to %(end)s UTC."
+msgstr "مشاہدات کی مدت %(start)s سے %(end)s تک، عالمی معیاری وقت کے مطابق۔"
+
+msgid "Pageviews"
+msgstr "صفحے کے مشاہدات"
+
+msgid "Pagination"
+msgstr "صفحہ بندی"
+
+msgid "Previous page"
+msgstr "پچھلا صفحہ"
+
+msgid "Progress for %(name)s"
+msgstr "%(name)s کی پیش رفت"
+
+msgid "Published"
+msgstr "شائع شدہ"
+
+msgid "Quality"
+msgstr "معیار"
+
+msgid "Quality class"
+msgstr "معیار کا درجہ"
+
+msgid "Queued"
+msgstr "قطار میں"
+
+msgid "Rank"
+msgstr "درجہ"
+
+msgid "Ranked gap results"
+msgstr "غیر موجود مضامین کے ترجیحی نتائج"
+
+msgid "Ranked gaps"
+msgstr "ترجیحی ترتیب میں غیر موجود مضامین"
+
+msgid "Ranking gaps"
+msgstr "غیر موجود مضامین کو ترتیب دی جا رہی ہے"
+
+msgid "Read on English Wikipedia"
+msgstr "انگریزی ویکیپیڈیا پر پڑھیں"
+
+msgid "Recorded claims"
+msgstr "درج شدہ ذمہ داریاں"
+
+msgid "Recorded claims include each successful claim since progress tracking began. Publications count when ArticleGap detects the target link and are credited to the claimant at detection. Word estimates credit the public revision author for positive changes in rendered article text through detection."
+msgstr "درج شدہ ذمہ داریوں میں پیش رفت کے اندراج کے آغاز سے ہر کامیاب دعویٰ شامل ہے۔ اشاعت اس وقت شمار ہوتی ہے جب ArticleGap ہدف کا لنک دیکھتا ہے، اور اس وقت ذمہ دار مدیر کو درج کیا جاتا ہے۔ الفاظ کے تخمینے میں دریافت تک مضمون کے متن میں اضافے کا کریڈٹ عوامی ترمیم کے مصنف کو دیا جاتا ہے۔"
+
+msgid "Refresh status"
+msgstr "حالت تازہ کریں"
+
+msgid "Release"
+msgstr "چھوڑیں"
+
+msgid "Release item"
+msgstr "کام چھوڑیں"
+
+msgid "Result actions"
+msgstr "نتائج کے اختیارات"
+
+msgid "Resume run"
+msgstr "تلاش جاری رکھیں"
+
+msgid "Retry run"
+msgstr "دوبارہ تلاش کریں"
+
+msgid "Return to ArticleGap"
+msgstr "ArticleGap پر واپس جائیں"
+
+msgid "Running"
+msgstr "جاری ہے"
+
+msgid "Save note"
+msgstr "نوٹ محفوظ کریں"
+
+msgid "Saved note"
+msgstr "محفوظ نوٹ"
+
+msgid "Saved rank"
+msgstr "محفوظ درجہ"
+
+msgid "Score"
+msgstr "اسکور"
+
+msgid "Score weights"
+msgstr "اسکور کے وزن"
+
+msgid "Share link"
+msgstr "اشتراک کا لنک"
+
+msgid "Shared note"
+msgstr "مشترکہ نوٹ"
+
+msgid "Sign in to create a work list."
+msgstr "کام کی فہرست بنانے کے لیے داخل ہوں۔"
+
+msgid "Sign in to join this work list."
+msgstr "کام کی اس فہرست میں شامل ہونے کے لیے داخل ہوں۔"
+
+msgid "Sign in with Wikimedia"
+msgstr "ویکی میڈیا سے داخل ہوں"
+
+msgid "Sign in with Wikimedia to create the list."
+msgstr "فہرست بنانے کے لیے ویکی میڈیا سے داخل ہوں۔"
+
+msgid "Sign in with Wikimedia to join as an editor."
+msgstr "مدیر کے طور پر شامل ہونے کے لیے ویکی میڈیا سے داخل ہوں۔"
+
+msgid "Sign in with Wikimedia to see your work lists."
+msgstr "اپنی کام کی فہرستیں دیکھنے کے لیے ویکی میڈیا سے داخل ہوں۔"
+
+msgid "Sign out"
+msgstr "خروج"
+
+msgid "Sign-in · ArticleGap"
+msgstr "داخلہ · ArticleGap"
+
+msgid "Skipped"
+msgstr "شامل نہیں"
+
+msgid "Source run"
+msgstr "اصل تلاش"
+
+msgid "Start run"
+msgstr "تلاش شروع کریں"
+
+msgid "Status"
+msgstr "حالت"
+
+msgid "Target language"
+msgstr "ہدف کی زبان"
+
+msgid "The item changed or this action is unavailable. Review its current status and try again."
+msgstr "کام بدل گیا ہے یا یہ کارروائی دستیاب نہیں۔ موجودہ حالت دیکھ کر دوبارہ کوشش کریں۔"
+
+msgid "The list will contain %(total)s article from these results."
+msgid_plural "The list will contain %(total)s articles from these results."
+msgstr[0] "فہرست میں ان نتائج میں سے %(total)s مضمون شامل ہوگا۔"
+msgstr[1] "فہرست میں ان نتائج میں سے %(total)s مضامین شامل ہوں گے۔"
+
+msgid "This ArticleGap account is inactive."
+msgstr "ArticleGap کا یہ کھاتہ غیر فعال ہے۔"
+
+msgid "This action is no longer available."
+msgstr "یہ کارروائی اب دستیاب نہیں۔"
+
+msgid "This sign-in request is invalid or expired. Start again."
+msgstr "داخلے کی یہ درخواست درست نہیں یا اس کی مدت ختم ہو گئی ہے۔ دوبارہ شروع کریں۔"
+
+msgid "Topic category"
+msgstr "موضوع کا زمرہ"
+
+msgid "Unassigned"
+msgstr "کسی کے ذمے نہیں"
+
+msgid "Unavailable"
+msgstr "دستیاب نہیں"
+
+msgid "Use whole numbers from 0 to 100. Blank fields use 50 for importance, 30 for quality and 20 for pageviews."
+msgstr "صفر سے سو تک صحیح عدد درج کریں۔ خالی خانوں میں اہمیت کے لیے 50، معیار کے لیے 30 اور مشاہدات کے لیے 20 استعمال ہوں گے۔"
+
+msgid "View progress"
+msgstr "پیش رفت دیکھیں"
+
+msgid "View wikitext"
+msgstr "ویکی متن دیکھیں"
+
+msgid "View work item"
+msgstr "کام دیکھیں"
+
+msgid "View work item for %(title)s"
+msgstr "%(title)s کا کام دیکھیں"
+
+msgid "Week of %(start)s"
+msgstr "%(start)s سے شروع ہونے والا ہفتہ"
+
+msgid "Weekly total"
+msgstr "ہفتہ وار مجموعہ"
+
+msgid "Weeks begin on Monday in UTC."
+msgstr "ہفتہ عالمی معیاری وقت کے مطابق پیر سے شروع ہوتا ہے۔"
+
+msgid "WikiProject"
+msgstr "ویکی منصوبہ"
+
+msgid "Wikimedia did not complete sign-in. Start again."
+msgstr "ویکی میڈیا سے داخلہ مکمل نہیں ہوا۔ دوبارہ شروع کریں۔"
+
+msgid "Wikimedia sign-in is currently unavailable."
+msgstr "ویکی میڈیا سے داخلے کی سہولت فی الحال دستیاب نہیں۔"
+
+msgid "Wikimedia sign-in is unavailable."
+msgstr "ویکی میڈیا سے داخلے کی سہولت دستیاب نہیں۔"
+
+msgid "Wikimedia sign-in was canceled."
+msgstr "ویکی میڈیا سے داخلہ منسوخ کر دیا گیا۔"
+
+msgid "Words added (est.)"
+msgstr "شامل الفاظ (تخمینہ)"
+
+msgid "Work list actions"
+msgstr "کام کی فہرست کے اختیارات"
+
+msgid "Work list articles"
+msgstr "کام کی فہرست کے مضامین"
+
+msgid "Work list name"
+msgstr "کام کی فہرست کا نام"
+
+msgid "Work list progress"
+msgstr "کام کی فہرست کی پیش رفت"
+
+msgid "Your role is %(label)s."
+msgstr "آپ کا کردار %(label)s ہے۔"
+
+msgid "an ArticleGap user"
+msgstr "ArticleGap کا ایک صارف"
+
+msgid "pts"
+msgstr "پوائنٹس"
+
+msgid "to claim items."
+msgstr "تاکہ آپ کام اپنے ذمے لے سکیں۔"
+
+msgid "Draft a short lead paragraph in the target language and cite reliable sources."
+msgstr "ہدف کی زبان میں مختصر تعارفی پیراگراف کا مسودہ لکھیں اور معتبر حوالہ جات دیں۔"
+
+msgid "Choose a suitable infobox and gather sourced values for its key fields."
+msgstr "مناسب خانۂ معلومات منتخب کریں اور اس کی اہم معلومات معتبر ذرائع سے جمع کریں۔"
+
+msgid "Weights must be whole numbers from 0 to 100."
+msgstr "وزن صفر سے سو تک صحیح اعداد ہونے چاہییں۔"
+
+msgid "Set at least one weight above zero."
+msgstr "کم از کم ایک وزن صفر سے زیادہ رکھیں۔"

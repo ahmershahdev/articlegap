@@ -6,6 +6,7 @@ from django.db.models import Count, Q, Sum
 from django.db.models.functions import TruncWeek
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_safe
 
 from .models import WorkClaim, WorkContribution, WorkList
@@ -72,14 +73,16 @@ def _activity(
     def record(
         week: datetime, editor_id: int | None, username: str | None, counts: Counts
     ) -> None:
-        name = username or ("Unassigned" if editor_id is None else "ArticleGap editor")
+        name = username or (
+            _("Unassigned") if editor_id is None else _("ArticleGap editor")
+        )
         overall = editors.setdefault(editor_id, EditorActivity(name, Counts()))
         overall.counts.add(counts)
         weekly = weeks.setdefault(week.date(), {})
         weekly.setdefault(editor_id, EditorActivity(name, Counts())).counts.add(counts)
 
     for editor_id, username, total in active_claims:
-        name = username or "ArticleGap editor"
+        name = username or _("ArticleGap editor")
         editors[editor_id] = EditorActivity(name, Counts(active=total))
 
     for week, editor_id, name, total in claims:
@@ -92,7 +95,7 @@ def _activity(
     def ordered(rows: dict[int | None, EditorActivity]) -> list[EditorActivity]:
         return sorted(
             rows.values(),
-            key=lambda row: (row.name == "Unassigned", row.name.casefold()),
+            key=lambda row: (row.name == _("Unassigned"), row.name.casefold()),
         )
 
     weekly_activity = []

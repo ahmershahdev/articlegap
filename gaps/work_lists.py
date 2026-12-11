@@ -8,6 +8,7 @@ from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.models import User
@@ -18,7 +19,7 @@ from .runs import saved_items
 
 
 class WorkListForm(forms.Form):
-    name = forms.CharField(label="Work list name", max_length=120)
+    name = forms.CharField(label=_("Work list name"), max_length=120)
 
 
 @transaction.atomic
@@ -37,7 +38,7 @@ def _save_work_list(
 @require_http_methods(["GET", "POST", "HEAD"])
 def create_work_list(request: HttpRequest, run_id: UUID) -> HttpResponse:
     if request.method == "POST" and not request.user.is_authenticated:
-        return HttpResponseForbidden("Sign in to create a work list.")
+        return HttpResponseForbidden(_("Sign in to create a work list."))
 
     run = get_object_or_404(GapRun, pk=run_id, status=RunStatus.COMPLETED)
     filters, items = filter_items(saved_items(run), request.GET)
@@ -89,7 +90,7 @@ def work_list_detail(request: HttpRequest, list_id: UUID) -> HttpResponse:
     user = request.user
     if request.method == "POST":
         if not user.is_authenticated:
-            return HttpResponseForbidden("Sign in to join this work list.")
+            return HttpResponseForbidden(_("Sign in to join this work list."))
         if work_list.organiser_id != user.pk:
             work_list.editors.add(user)
         return redirect("work-list-detail", list_id=work_list.pk)

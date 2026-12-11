@@ -1,34 +1,35 @@
 {% extends "gaps/base.html" %}
-{% block title %}Progress for {{ work_list.name }}{% endblock %}
-{% block heading %}<h1>Work list progress</h1>{% endblock %}
+{% load i18n %}
+{% block title %}{% blocktranslate with name=work_list.name %}Progress for {{ name }}{% endblocktranslate %}{% endblock %}
+{% block heading %}<h1>{% translate "Work list progress" %}</h1>{% endblock %}
 {% block content %}
-  <p><a href="{% url 'work-list-detail' work_list.pk %}">Back to {{ work_list.name }}</a></p>
+  <p><a href="{% url 'work-list-detail' work_list.pk %}">{% blocktranslate with name=work_list.name %}Back to {{ name }}{% endblocktranslate %}</a></p>
   <section aria-labelledby="progress-heading">
-    <h2 id="progress-heading">Current status</h2>
+    <h2 id="progress-heading">{% translate "Current status" %}</h2>
     <ul>
-      <li>{{ summary.total }} work item{{ summary.total|pluralize }}</li>
-      <li>{{ summary.claimed }} currently claimed</li>
-      <li>{{ summary.published }} published</li>
-      <li>{{ words }} estimated words added</li>
+      <li>{% blocktranslate count count=summary.total %}{{ count }} work item{% plural %}{{ count }} work items{% endblocktranslate %}</li>
+      <li>{% blocktranslate with count=summary.claimed %}{{ count }} currently claimed{% endblocktranslate %}</li>
+      <li>{% blocktranslate with count=summary.published %}{{ count }} published{% endblocktranslate %}</li>
+      <li>{% blocktranslate  %}{{ words }} estimated words added{% endblocktranslate %}</li>
     </ul>
     {% if summary.published %}
-      <p>{{ summary.collected }} of {{ summary.published }} published items checked for word estimates.</p>
+      <p>{% blocktranslate with checked=summary.collected total=summary.published %}{{ checked }} of {{ total }} published items checked for word estimates.{% endblocktranslate %}</p>
     {% endif %}
   </section>
 
   {% if editors %}
-    <p>Recorded claims include each successful claim since progress tracking began. Publications count when ArticleGap detects the target link and are credited to the claimant at detection. Word estimates credit the public revision author for positive changes in rendered article text through detection.</p>
+    <p>{% translate "Recorded claims include each successful claim since progress tracking began. Publications count when ArticleGap detects the target link and are credited to the claimant at detection. Word estimates credit the public revision author for positive changes in rendered article text through detection." %}</p>
     <section aria-labelledby="editor-heading">
-      <h2 id="editor-heading">By editor</h2>
+      <h2 id="editor-heading">{% translate "By editor" %}</h2>
       <div class="table-wrap" role="region" aria-labelledby="editor-heading" tabindex="0">
         <table>
           <thead>
             <tr>
-              <th scope="col">Editor</th>
-              <th scope="col">Active claims</th>
-              <th scope="col">Recorded claims</th>
-              <th scope="col">Published</th>
-              <th scope="col">Words added (est.)</th>
+              <th scope="col">{% translate "Editor" %}</th>
+              <th scope="col">{% translate "Active claims" %}</th>
+              <th scope="col">{% translate "Recorded claims" %}</th>
+              <th scope="col">{% translate "Published" %}</th>
+              <th scope="col">{% translate "Words added (est.)" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -49,18 +50,18 @@
 
   {% if weeks %}
     <section aria-labelledby="week-heading">
-      <h2 id="week-heading">By week</h2>
-      <p>Weeks begin on Monday in UTC.</p>
+      <h2 id="week-heading">{% translate "By week" %}</h2>
+      <p>{% translate "Weeks begin on Monday in UTC." %}</p>
       {% for week in weeks %}
         <div class="table-wrap" role="region" aria-labelledby="week-{{ week.start|date:"Y-m-d" }}" tabindex="0">
           <table class="weekly-progress">
-            <caption id="week-{{ week.start|date:"Y-m-d" }}">Week of {{ week.start|date:"Y-m-d" }}</caption>
+            <caption id="week-{{ week.start|date:"Y-m-d" }}">{% blocktranslate with start=week.start|date:'Y-m-d' %}Week of {{ start }}{% endblocktranslate %}</caption>
             <thead>
               <tr>
-                <th scope="col">Editor</th>
-                <th scope="col">Claims</th>
-                <th scope="col">Published</th>
-                <th scope="col">Words added (est.)</th>
+                <th scope="col">{% translate "Editor" %}</th>
+                <th scope="col">{% translate "Claims" %}</th>
+                <th scope="col">{% translate "Published" %}</th>
+                <th scope="col">{% translate "Words added (est.)" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -75,7 +76,7 @@
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row">Weekly total</th>
+                <th scope="row">{% translate "Weekly total" %}</th>
                 <td>{{ week.counts.claims }}</td>
                 <td>{{ week.counts.published }}</td>
                 <td>{{ week.counts.words }}</td>
@@ -86,6 +87,6 @@
       {% endfor %}
     </section>
   {% else %}
-    <p>No weekly activity has been recorded yet.</p>
+    <p>{% translate "No weekly activity has been recorded yet." %}</p>
   {% endif %}
 {% endblock %}
