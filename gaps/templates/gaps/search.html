@@ -80,7 +80,7 @@
         </nav>
         {% if results %}
           <p>{% blocktranslate count count=results|length %}{{ count }} article.{% plural %}{{ count }} articles.{% endblocktranslate %}{% if run.pageviews_weight %} {% blocktranslate with start=run.window_start|date:'Y-m-d' end=run.window_end|date:'Y-m-d' %}Pageview window {{ start }} to {{ end }} UTC.{% endblocktranslate %}{% endif %}</p>
-          <div class="table-wrap" role="region" aria-label="{% translate "Ranked gap results" %}" tabindex="0">
+          <div class="table-wrap" role="region" aria-label="{% translate "Ranked gap results" %}">
             <table data-codex-table data-paginate>
               <thead>
                 <tr>
