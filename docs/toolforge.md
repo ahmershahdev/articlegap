@@ -38,8 +38,10 @@ npm --prefix frontend run build
 ```
 
 With the production environment set, run `python manage.py migrate --noinput` once before starting a new
-version. Run `python manage.py collectstatic --noinput` to prepare the local static files WhiteNoise serves.
-Use the Python and Gunicorn installed in the build's virtual environment.
+version. After building the frontend, run `python manage.py collectstatic --noinput` before starting the web
+process. Django generates a new static URL whenever an asset changes. WhiteNoise caches these URLs and serves
+gzip or Brotli when the browser supports it. Use the Python and Gunicorn installed in the build's virtual environment.
+[WhiteNoise compression and caching](https://whitenoise.readthedocs.io/en/stable/django.html#add-compression-and-caching-support)
 
 | Process | Schedule | Command |
 | --- | --- | --- |
