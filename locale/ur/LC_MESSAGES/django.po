@@ -471,3 +471,6 @@ msgstr "وزن صفر سے سو تک صحیح اعداد ہونے چاہییں۔
 
 msgid "Set at least one weight above zero."
 msgstr "کم از کم ایک وزن صفر سے زیادہ رکھیں۔"
+
+msgid "Skip to main content"
+msgstr "اصل مواد پر جائیں"

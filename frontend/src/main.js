@@ -1,5 +1,5 @@
 import { CdxInfoChip, CdxTable } from '@wikimedia/codex';
-import { createApp, h, ref } from 'vue';
+import { createApp, h, onMounted, onUpdated, ref } from 'vue';
 import urMessages from './codex-ur.json';
 import { sortRows } from './table-data.js';
 
@@ -53,20 +53,36 @@ function mountTable(table) {
   const mount = document.createElement('div');
   region.append(mount);
   const sort = ref({});
+  const isUrdu = document.documentElement.lang === 'ur';
   const app = createApp({
-    render: () => h(CdxTable, {
-      caption: region.getAttribute('aria-label'),
-      hideCaption: true,
-      columns,
-      data: sortRows(rows, sort.value),
-      paginate: table.hasAttribute('data-paginate') && rows.length > 50,
-      paginationSizeDefault: 50,
-      paginationSizeOptions: [20, 50, 100].map((value) => ({ value, label: String(value) })),
-      sort: sort.value,
-      'onUpdate:sort': (value) => { sort.value = value; },
-    }, slots),
+    setup() {
+      function labelTableControls() {
+        // Codex 2.6 also puts sort state on buttons, where aria-selected is invalid.
+        for (const button of mount.querySelectorAll('.cdx-table__table__sort-button')) {
+          button.removeAttribute('aria-selected');
+        }
+        for (const select of mount.querySelectorAll('[role="combobox"]')) {
+          select.setAttribute('aria-label', isUrdu
+            ? urMessages['cdx-table-pager-items-per-page-default']
+            : 'Results per page');
+        }
+      }
+      onMounted(labelTableControls);
+      onUpdated(labelTableControls);
+      return () => h(CdxTable, {
+        caption: region.getAttribute('aria-label'),
+        hideCaption: true,
+        columns,
+        data: sortRows(rows, sort.value),
+        paginate: table.hasAttribute('data-paginate') && rows.length > 50,
+        paginationSizeDefault: 50,
+        paginationSizeOptions: [20, 50, 100].map((value) => ({ value, label: String(value) })),
+        sort: sort.value,
+        'onUpdate:sort': (value) => { sort.value = value; },
+      }, slots);
+    },
   });
-  if (document.documentElement.lang === 'ur') {
+  if (isUrdu) {
     app.provide('CdxI18nFunction', (key, ...args) =>
       urMessages[key]?.replace(/\$(\d+)/g, (_, position) => args[Number(position) - 1]),
     );
