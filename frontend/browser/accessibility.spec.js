@@ -6,6 +6,19 @@ for (const [locale, skip] of [['en', 'Skip to main content'], ['ur', 'اصل م�
   test.describe(`accessibility in ${locale}`, () => {
     test.use({ locale });
 
+    test('the search page fits mobile screens and keeps form text selectable', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('/');
+      const main = page.getByRole('main');
+      await expect(main.getByRole('heading', { level: 1 })).toHaveCSS('user-select', 'none');
+      await expect(main.getByRole('heading', { level: 2 })).toHaveCSS('user-select', 'none');
+      await expect(main.getByRole('textbox').first()).not.toHaveCSS('user-select', 'none');
+      await expect(page.getByRole('link', { name: 'ArticleGap' })).toBeVisible();
+      const iconUrl = await page.locator('link[rel="icon"]').getAttribute('href');
+      expect((await page.request.get(iconUrl)).ok()).toBe(true);
+      expect(await page.locator('html').evaluate(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)).toBe(true);
+    });
+
     test('keyboard users can skip navigation and sort results', async ({ page }) => {
       await page.goto(results);
       await page.keyboard.press('Tab');

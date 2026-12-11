@@ -362,6 +362,9 @@ msgstr "اصل تلاش"
 msgid "Start run"
 msgstr "تلاش شروع کریں"
 
+msgid "Start a gap search"
+msgstr "غیر موجود مضامین کی تلاش شروع کریں"
+
 msgid "Status"
 msgstr "حالت"
 
