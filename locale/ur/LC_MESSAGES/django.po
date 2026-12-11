@@ -498,3 +498,24 @@ msgstr "نگہداشت"
 
 msgid "Support"
 msgstr "معاونت"
+
+msgid "Gap history"
+msgstr "غیر موجود مضامین کی تاریخ"
+
+msgid "Totals come from completed runs for this project and language. WikiProject assessments and language links can change between runs."
+msgstr "یہ اعداد اس منصوبے اور زبان کی مکمل تلاشوں سے لیے گئے ہیں۔ دو تلاشوں کے درمیان ویکی منصوبے کی درجہ بندی اور زبان کے روابط بدل سکتے ہیں۔"
+
+msgid "Change since the previous run: %(change)s gaps."
+msgstr "پچھلی تلاش کے بعد غیر موجود مضامین میں تبدیلی: %(change)s۔"
+
+msgid "Complete another run to see a change."
+msgstr "تبدیلی دیکھنے کے لیے ایک اور تلاش مکمل کریں۔"
+
+msgid "Latest gap snapshots"
+msgstr "غیر موجود مضامین کے تازہ ریکارڈ"
+
+msgid "Run date (UTC)"
+msgstr "تلاش کی تاریخ (عالمی معیاری وقت)"
+
+msgid "Missing articles"
+msgstr "غیر موجود مضامین"

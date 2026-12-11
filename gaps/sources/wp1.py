@@ -13,6 +13,10 @@ WP1_PROJECTS_URL = "https://api.wp1.openzim.org/v1/projects"
 PAGE_SIZE = 500
 
 
+def project_identifier(project: str) -> str:
+    return project.strip().replace(" ", "_")
+
+
 @dataclass(frozen=True)
 class Assessment:
     title: str
@@ -43,7 +47,7 @@ class WP1Client:
         self._wait = wait
 
     def iter_assessments(self, project: str) -> Iterator[Assessment]:
-        project_id = project.strip().replace(" ", "_")
+        project_id = project_identifier(project)
         if not project_id or project_id in {".", ".."} or "/" in project_id:
             raise ValueError("Provide a WP1 project identifier, such as Pakistan.")
         url = f"{WP1_PROJECTS_URL}/{quote(project_id, safe='')}/articles"

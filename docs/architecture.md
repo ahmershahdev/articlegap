@@ -73,7 +73,10 @@ Work lists stream a micro-task CSV from unpublished items in saved rank order. E
 paragraph task and an infobox task. Rows include the target language, source and work item links, and whether
 the item is available or claimed. The export reads saved data and reuses the results CSV's cell escaping.
 
-M5 adds snapshots for comparisons over time.
+Publishing a ranking also saves an immutable gap count in the same transaction. Its scope uses the same
+project identifier as WP1 and the normalized target language. The history page compares the latest saved
+counts by run request date in UTC without listing other run IDs. A change in the total may reflect new
+language links, changes to the project assessments, or both.
 
 ## Wikimedia sign-in
 

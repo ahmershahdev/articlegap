@@ -1,0 +1,28 @@
+{% extends "gaps/base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Gap history" %} · {{ run.project }}{% endblock %}
+{% block breadcrumbs %}
+  {% translate "Gap history" as current %}
+  {% url 'gap-run' run.url_key as run_url %}
+  {% include "site/breadcrumbs.html" with current=current parent_name=run.project parent_url=run_url %}
+{% endblock %}
+{% block heading %}<h1>{% translate "Gap history" %}</h1><p>{{ run.project }} · <bdi>{{ run.language }}</bdi></p>{% endblock %}
+{% block content %}
+  <p>{% translate "Totals come from completed runs for this project and language. WikiProject assessments and language links can change between runs." %}</p>
+  {% if delta != None %}
+    <p>{% blocktranslate with change=delta|stringformat:"+d" %}Change since the previous run: {{ change }} gaps.{% endblocktranslate %}</p>
+  {% else %}
+    <p>{% translate "Complete another run to see a change." %}</p>
+  {% endif %}
+  <div class="table-wrap">
+    <table>
+      <caption>{% translate "Latest gap snapshots" %}</caption>
+      <thead><tr><th scope="col">{% translate "Run date (UTC)" %}</th><th scope="col">{% translate "Missing articles" %}</th></tr></thead>
+      <tbody>
+        {% for snapshot in snapshots %}
+          <tr><td><time datetime="{{ snapshot.requested_at|date:'c' }}">{{ snapshot.requested_at|date:'Y-m-d' }}</time></td><td>{{ snapshot.gap_count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
