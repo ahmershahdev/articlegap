@@ -1,0 +1,239 @@
+{
+  "target": "ur",
+  "window_start": "2026-11-10",
+  "window_end": "2026-12-09",
+  "projects": {
+    "Semantic Web": [
+      {
+        "page_id": 59057352,
+        "title": "Argument Web",
+        "importance": "Low-Class",
+        "quality": "Start-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 31,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 54454916,
+        "title": "GoodRelations",
+        "importance": "Unknown-Class",
+        "quality": "Start-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 62,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 35847782,
+        "title": "Knowledge Graph (Google)",
+        "importance": "Low-Class",
+        "quality": "NotA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 1246,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 429700,
+        "title": "List of search engines",
+        "importance": "NA-Class",
+        "quality": "NotA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 40177,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 64810967,
+        "title": "People Cards",
+        "importance": "Low-Class",
+        "quality": "C-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 75,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 32966171,
+        "title": "SAWSDL",
+        "importance": "Mid-Class",
+        "quality": "Stub-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 42,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 12037842,
+        "title": "Semantic HTML",
+        "importance": "High-Class",
+        "quality": "C-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 640,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      }
+    ],
+    "Pakistan": [
+      {
+        "page_id": 53594973,
+        "title": "3rd Bengal Light Cavalry",
+        "importance": "Mid-Class",
+        "quality": "A-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 109,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 893602,
+        "title": "Ambulocetus",
+        "importance": "Low-Class",
+        "quality": "FA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 5527,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 8919702,
+        "title": "Boukephala and Nikaia",
+        "importance": "Low-Class",
+        "quality": "FA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 1604,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 48542637,
+        "title": "Cotton production in Pakistan",
+        "importance": "Mid-Class",
+        "quality": "GA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 147,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 421699,
+        "title": "Hastings Ismay, 1st Baron Ismay",
+        "importance": "Low-Class",
+        "quality": "FA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 2938,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 28537869,
+        "title": "Inland Customs Line",
+        "importance": "High-Class",
+        "quality": "GA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 2419,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 57516020,
+        "title": "List of cities founded by Alexander the Great",
+        "importance": "Low-Class",
+        "quality": "FL-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 3047,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 82439,
+        "title": "Lockheed F-104 Starfighter",
+        "importance": "Mid-Class",
+        "quality": "GA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 35874,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 50693,
+        "title": "Mortimer Wheeler",
+        "importance": "Mid-Class",
+        "quality": "FA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 2249,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 28632015,
+        "title": "Nadia Ali discography",
+        "importance": "Low-Class",
+        "quality": "FL-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 171,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 3594951,
+        "title": "Operation Python",
+        "importance": "High-Class",
+        "quality": "GA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 1805,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      },
+      {
+        "page_id": 267307,
+        "title": "South Asian river dolphin",
+        "importance": "Mid-Class",
+        "quality": "FA-Class",
+        "length_bytes": null,
+        "pageviews": {
+          "total_views": 2464,
+          "observed_days": 30,
+          "requested_days": 30
+        }
+      }
+    ]
+  }
+}

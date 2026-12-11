@@ -20,6 +20,9 @@ in July 2024.
 
 ## Status
 
+The [Urdu ranking pilot](docs/ranking-pilot.md) compares the default ranking with two baselines over
+recorded Semantic Web and Pakistan gap pools. It includes the shortlist misses and the data to repeat the comparison.
+
 The Django command and results page find articles missing from a target Wikipedia. M2 adds weighted scoring for
 WikiProject importance, article quality, and pageviews, with each contribution visible in the results. Web runs
 execute in a separate worker and can be reopened, canceled, retried, or resumed. The service
