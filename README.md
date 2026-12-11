@@ -52,8 +52,9 @@ See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 Python, Django, MediaWiki Action API, Pageviews API, Wikidata, Vue with Wikimedia's Codex components, pytest,
 Playwright, GitHub Actions, Toolforge.
 
-The saved results table uses Vue and Wikimedia Codex for sorting and client-side pagination when frontend
-assets are built. Django renders the initial table and provides the search, filters, and exports.
+The saved results and work list tables use Vue and Wikimedia Codex when frontend assets are built. Results
+support sorting and client-side pagination. Django renders the initial tables and provides the search, filters,
+work list actions, and exports.
 
 ## Local development
 

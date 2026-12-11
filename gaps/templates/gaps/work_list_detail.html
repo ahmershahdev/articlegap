@@ -1,4 +1,5 @@
 {% extends "gaps/base.html" %}
+{% block assets %}{% include "gaps/codex_assets.html" %}{% endblock %}
 {% block title %}{{ work_list.name }}{% endblock %}
 {% block heading %}<h1>{{ work_list.name }}</h1>{% endblock %}
 {% block content %}
@@ -26,27 +27,29 @@
   <section aria-labelledby="work-items-heading">
     <h2 id="work-items-heading">Articles</h2>
     <p>{{ page.paginator.count }} article{{ page.paginator.count|pluralize }}.</p>
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Saved rank</th>
-          <th scope="col">English article</th>
-          <th scope="col">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in page %}
-          <tr id="work-item-{{ item.pk }}">
-            <td>{{ item.gap.rank }}</td>
-            <td><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">{{ item.gap.title }}</a></td>
-            <td>
-              {% include "gaps/work_item_status.html" %}
-              <small><a href="{% url 'work-item-detail' work_list.pk item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="View work item for {{ item.gap.title }}">View work item</a></small>
-            </td>
+    <div class="table-wrap" role="region" aria-label="Work list articles">
+      <table data-codex-table>
+        <thead>
+          <tr>
+            <th scope="col">Saved rank</th>
+            <th scope="col">English article</th>
+            <th scope="col">Status</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for item in page %}
+            <tr id="work-item-{{ item.pk }}">
+              <td>{{ item.gap.rank }}</td>
+              <td><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">{{ item.gap.title }}</a></td>
+              <td>
+                {% include "gaps/work_item_status.html" %}
+                <small><a href="{% url 'work-item-detail' work_list.pk item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="View work item for {{ item.gap.title }}">View work item</a></small>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% include "gaps/pagination.html" %}
   </section>
 {% endblock %}

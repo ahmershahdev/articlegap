@@ -73,6 +73,13 @@ def test_create_list_from_the_filtered_results_and_share_it(
     assert [item.gap.rank for item in visitor.context["page"]] == [1, 3]
     assert visitor.context["share_url"] == f"http://testserver{shared_url}"
     assert visitor.headers["X-Robots-Tag"] == "noindex"
+    assert b"<table data-codex-table>" in visitor.content
+    item = work_list.items.get(gap__rank=1)
+    assert f'id="work-item-{item.pk}"'.encode() in visitor.content
+    assert (
+        reverse("work-item-detail", args=[work_list.pk, item.pk]).encode()
+        in visitor.content
+    )
     assert b"Amina" in visitor.content
     assert b"local-organiser" not in visitor.content
     assert b"Article 2" not in visitor.content

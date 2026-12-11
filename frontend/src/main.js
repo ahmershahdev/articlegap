@@ -1,4 +1,4 @@
-import { CdxTable } from '@wikimedia/codex';
+import { CdxInfoChip, CdxTable } from '@wikimedia/codex';
 import { createApp, h, ref } from 'vue';
 import { sortRows } from './table-data.js';
 
@@ -6,7 +6,11 @@ const cellElements = new Set(['a', 'bdi', 'small', 'span', 'strong']);
 
 function cellContent(node) {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+  if (node.nodeType !== Node.ELEMENT_NODE) return '';
   if (!cellElements.has(node.localName)) return node.textContent;
+  if (node.dataset.codexChip === 'success') {
+    return h(CdxInfoChip, { status: 'success' }, { default: () => node.textContent.trim() });
+  }
 
   const attributes = {};
   for (const key of ['lang', 'dir', 'aria-label']) {
@@ -30,12 +34,19 @@ function mountTable(table) {
   const rows = Array.from(table.tBodies[0].rows, (tr) =>
     Object.fromEntries(Array.from(tr.cells, (cell, index) => [
       String(index),
-      { element: cell, value: cell.dataset.value ? Number(cell.dataset.value) : null },
+      {
+        element: cell,
+        anchor: index === 0 ? tr.id : '',
+        value: cell.dataset.value ? Number(cell.dataset.value) : null,
+      },
     ])),
   );
   const slots = Object.fromEntries(columns.map(({ id }) => [
     `item-${id}`,
-    ({ item }) => Array.from(item.element.childNodes, cellContent),
+    ({ item }) => {
+      const contents = Array.from(item.element.childNodes, cellContent);
+      return item.anchor ? h('span', { id: item.anchor }, contents) : contents;
+    },
   ]));
 
   const mount = document.createElement('div');
@@ -55,7 +66,12 @@ function mountTable(table) {
     }, slots),
   }).mount(mount);
 
-  if (mount.querySelector('table')) table.hidden = true;
+  if (mount.querySelector('table')) {
+    const anchor = document.getElementById(location.hash.slice(1));
+    const anchorId = anchor && table.contains(anchor) ? anchor.id : null;
+    table.remove();
+    if (anchorId) document.getElementById(anchorId)?.scrollIntoView();
+  }
 }
 
 for (const table of document.querySelectorAll('[data-codex-table]')) mountTable(table);
