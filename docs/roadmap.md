@@ -12,7 +12,7 @@ Target: 2027-01-31. A command and one page that list the missing articles of a W
 - [x] Fetch a WikiProject's articles with importance and quality; compare WP1's API with assessment categories and record the choice in `docs/decisions.md`
 - [x] Find articles without an interlanguage link to the target language; handle redirects and disambiguation pages
 - [x] First ranking by importance, then quality
-- [ ] `find_gaps <project> --lang ur` command and a server-rendered results page
+- [x] `find_gaps <project> --lang ur` command and a server-rendered results page
 - [ ] Recorded fixtures for one small and one large WikiProject
 
 ## M2 Ranking, filters and saved runs
