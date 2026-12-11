@@ -4,6 +4,7 @@ from accounts.views import callback, sign_out, start_sign_in
 from config.health import health
 from config.languages import switch_language
 from config.metadata import favicon, robots, sitemap
+from gaps.api import run_results
 from gaps.micro_tasks import work_list_micro_tasks
 from gaps.paths import RecordKeyConverter
 from gaps.progress import work_list_progress
@@ -24,6 +25,7 @@ urlpatterns = [
     path("auth/wikimedia/sign-in/", start_sign_in, name="wikimedia-sign-in"),
     path("auth/wikimedia/callback/", callback, name="wikimedia-callback"),
     path("auth/sign-out/", sign_out, name="sign-out"),
+    path("api/v1/runs/<record:run_id>/", run_results, name="api-v1-run"),
     path("runs/<record:run_id>/", gap_run, name="gap-run"),
     path("runs/<record:run_id>/history/", gap_history, name="gap-history"),
     path(

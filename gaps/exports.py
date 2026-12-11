@@ -84,8 +84,8 @@ def _csv_cell(value: CsvCell) -> CsvCell:
     return value
 
 
-def json_rows(run: GapRun, rows: Iterable[RankedGap]) -> Iterator[str]:
-    metadata = {
+def run_metadata(run: GapRun) -> dict[str, str | dict[str, str] | dict[str, int]]:
+    return {
         "id": str(run.pk),
         "project": run.project,
         "language": run.language,
@@ -99,13 +99,25 @@ def json_rows(run: GapRun, rows: Iterable[RankedGap]) -> Iterator[str]:
             "pageviews": run.pageviews_weight,
         },
     }
-    yield '{"run": ' + json.dumps(metadata, ensure_ascii=False) + ', "results": ['
+
+
+def result_record(row: RankedGap) -> dict[str, str | int | float | None]:
+    return {
+        field: float(value) if isinstance(value, Decimal) else value
+        for field, value in _record(row)._asdict().items()
+    }
+
+
+def json_rows(run: GapRun, rows: Iterable[RankedGap]) -> Iterator[str]:
+    yield (
+        '{"run": '
+        + json.dumps(run_metadata(run), ensure_ascii=False)
+        + ', "results": ['
+    )
     for index, row in enumerate(rows):
-        record = {
-            field: float(value) if isinstance(value, Decimal) else value
-            for field, value in _record(row)._asdict().items()
-        }
-        yield (",\n" if index else "\n") + json.dumps(record, ensure_ascii=False)
+        yield (",\n" if index else "\n") + json.dumps(
+            result_record(row), ensure_ascii=False
+        )
     yield "]}\n"
 
 
