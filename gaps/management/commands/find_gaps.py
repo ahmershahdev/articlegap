@@ -1,6 +1,7 @@
 from typing import cast
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
+from django.urls import reverse
 
 from gaps.ranking import DEFAULT_WEIGHTS, ScoreWeights
 from gaps.runs import enqueue_run
@@ -47,9 +48,8 @@ class Command(BaseCommand):
             )
             if options["background"]:
                 run = enqueue_run(project, language, weights)
-                self.stdout.write(
-                    f"Queued run {run.pk}. Open /runs/{run.pk}/ to follow it."
-                )
+                url = reverse("gap-run", args=[run.url_key])
+                self.stdout.write(f"Queued run {run.pk}. Open {url} to follow it.")
                 return
             results = ranked_gaps_for(project, language, weights=weights)
         except (ValueError, WP1Error, MediaWikiError, PageviewsError) as error:

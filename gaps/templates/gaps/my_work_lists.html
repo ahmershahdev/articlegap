@@ -14,7 +14,7 @@
   <ul>
     {% for work_list in page %}
       <li>
-        <a href="{% url 'work-list-detail' work_list.pk %}">{{ work_list.name }}</a>
+        <a href="{% url 'work-list-detail' work_list.url_key %}">{{ work_list.name }}</a>
         &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}
         &middot; {% if work_list.organiser_id == user.pk %}{% translate "Organiser" %}{% else %}{% translate "Editor" %}{% endif %}
       </li>

@@ -37,7 +37,7 @@
           <form method="post" class="run-actions">
             {% csrf_token %}
             {% if run.status == 'queued' or run.status == 'running' %}
-              <a href="{% url 'gap-run' run.id %}">{% translate "Refresh status" %}</a>
+              <a href="{% url 'gap-run' run.url_key %}">{% translate "Refresh status" %}</a>
               <button type="submit" name="action" value="cancel">{% translate "Cancel run" %}</button>
             {% elif run.status == 'failed' %}
               <button type="submit" name="action" value="retry">{% translate "Retry run" %}</button>
@@ -72,14 +72,14 @@
     {% if filters %}
       <section aria-labelledby="filters-heading">
         <h2 id="filters-heading">{% translate "Filter results" %}</h2>
-        <form method="get" action="{% url 'gap-run' run.id %}">
+        <form method="get" action="{% url 'gap-run' run.url_key %}">
           {{ filters.non_field_errors }}
           <div class="fields filter-fields">
             {% for field in filters %}<div>{{ field.as_field_group }}</div>{% endfor %}
           </div>
           <div class="run-actions">
             <button type="submit">{% translate "Apply filters" %}</button>
-            <a href="{% url 'gap-run' run.id %}">{% translate "Clear filters" %}</a>
+            <a href="{% url 'gap-run' run.url_key %}">{% translate "Clear filters" %}</a>
           </div>
         </form>
       </section>

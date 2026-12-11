@@ -58,7 +58,7 @@ for (const locale of ['en', 'ur']) {
       await page.getByRole('textbox', { name: text.project }).fill('Semantic Web');
       await page.getByRole('textbox', { name: text.target }).fill('fr');
       await page.getByRole('button', { name: text.start }).click();
-      await expect(page).toHaveURL(/\/runs\/[a-f0-9-]{36}\/$/);
+      await expect(page).toHaveURL(/\/runs\/semantic-web-[a-f0-9-]{36}\/$/);
       await expect(page.getByRole('heading', { name: 'Semantic Web · fr' })).toBeVisible();
       const saved = page.url();
       const queued = page.getByText(text.queued, { exact: true });
@@ -103,6 +103,7 @@ for (const locale of ['en', 'ur']) {
       const name = `Workshop ${locale}`;
       await page.getByRole('textbox', { name: text.listName }).fill(name);
       await page.getByRole('button', { name: text.submitList }).click();
+      await expect(page).toHaveURL(new RegExp(`/work-lists/workshop-${locale}-[a-f0-9-]{36}/$`));
       await expect(page.getByRole('heading', { name })).toBeVisible();
       const shareUrl = await page.getByRole('textbox', { name: text.share }).inputValue();
 

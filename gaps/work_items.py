@@ -69,6 +69,7 @@ def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpR
     role = item.work_list.role_for(user) if user.is_authenticated else None
     page = request.GET.get("page")
     query = {"page": page} if page else None
+    list_key = item.work_list.url_key
     form = WorkItemActionForm(request.POST if request.method == "POST" else None)
     status = 200
 
@@ -80,7 +81,7 @@ def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpR
         if form.is_valid():
             if _apply_action(item, user, form):
                 return redirect(
-                    reverse("work-item-detail", args=[list_id, item_id], query=query)
+                    reverse("work-item-detail", args=[list_key, item_id], query=query)
                 )
             status = 409
             item.refresh_from_db()
@@ -107,7 +108,7 @@ def work_item_detail(request: HttpRequest, list_id: UUID, item_id: int) -> HttpR
             "conflict": status == 409,
             "list_url": reverse(
                 "work-list-detail",
-                args=[list_id],
+                args=[list_key],
                 query=query,
                 fragment=f"work-item-{item.pk}",
             ),

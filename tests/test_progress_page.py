@@ -76,7 +76,7 @@ def test_progress_totals_and_utc_weeks_exclude_other_lists() -> None:
     )
 
     client = Client()
-    url = reverse("work-list-progress", args=[work_list.pk])
+    url = reverse("work-list-progress", args=[work_list.url_key])
     assert (
         url.encode()
         in client.get(reverse("work-list-detail", args=[work_list.pk])).content

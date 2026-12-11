@@ -59,7 +59,7 @@ def test_exports_use_the_same_filters_and_original_ranks(run: GapRun) -> None:
     assert 'data-value="56.25"' in html
     assert ">Café, " in html
     for kind in ("csv", "json", "wikitext"):
-        url = reverse("gap-run-export", args=[run.pk, kind], query=FILTERS)
+        url = reverse("gap-run-export", args=[run.url_key, kind], query=FILTERS)
         assert f'href="{url}"' in html
 
     csv_response = client.get(reverse("gap-run-export", args=[run.pk, "csv"]), FILTERS)

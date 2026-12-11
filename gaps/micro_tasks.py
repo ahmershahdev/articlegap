@@ -37,11 +37,14 @@ class MicroTask(NamedTuple):
 
 
 def _task_rows(
-    items: Iterable[WorkItem], language: str, absolute_url: Callable[[str], str]
+    items: Iterable[WorkItem],
+    list_key: str,
+    language: str,
+    absolute_url: Callable[[str], str],
 ) -> Iterator[MicroTask]:
     for item in items:
         work_item_url = absolute_url(
-            reverse("work-item-detail", args=[item.work_list_id, item.pk])
+            reverse("work-item-detail", args=[list_key, item.pk])
         )
         status = "claimed" if item.claimed_by_id is not None else "available"
         for task_type, instruction in TASKS:
@@ -67,6 +70,7 @@ def work_list_micro_tasks(request: HttpRequest, list_id: UUID) -> StreamingHttpR
     )
     tasks = _task_rows(
         items.iterator(chunk_size=1000),
+        work_list.url_key,
         work_list.run.language,
         request.build_absolute_uri,
     )
