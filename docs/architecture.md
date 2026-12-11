@@ -81,4 +81,4 @@ ArticleGap uses the confidential OAuth 2.0 authorization code flow on Meta-Wiki 
 
 ## Toolforge
 
-Confirm the supported database, job runner, WSGI hosting and OAuth setup from the current Toolforge documentation before deployment. Keep the gap-finding service callable without an HTTP request so the same code can run inside a worker.
+The WSGI process and workers share a production MariaDB database. The web process serves the bundled assets via WhiteNoise and exposes `/healthz/` for database readiness. The continuous gap worker and scheduled publication check use the existing management commands. See the [production and Toolforge guide](toolforge.md) for the runtime and database requirements.

@@ -44,7 +44,7 @@ See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 | M1 MVP: one WikiProject in, ranked gaps out | 2027-01-31 | A command and one page that list the missing articles of a WikiProject in a target language, ranked by importance. |
 | M2 Ranking, filters and saved runs | 2027-02-14 | Rankings a person can trust and reopen without new API calls. |
 | M3 Work lists for editing groups | 2027-03-14 | An organiser turns a run into a list and a group works through it. |
-| M4 Interface, Urdu and Toolforge launch | 2027-04-18 | A public tool people can use in Urdu. |
+| M4 Interface, Urdu and hosting preparation | 2027-04-18 | English and Urdu interfaces, with production setup documented in the GitHub repository. |
 | M5 Evidence, docs and v1.0.0 | 2027-05-16 | Proof the ranking helps, and a release. |
 
 ## Stack
@@ -107,8 +107,8 @@ uv run --locked pytest
 ```
 
 `manage.py` defaults to development settings. Pytest loads the test settings and blocks network sockets. The WSGI
-entry point defaults to production settings, which require `ARTICLEGAP_SECRET_KEY` and a comma-separated list of
-hostnames in `ARTICLEGAP_ALLOWED_HOSTS`. Production database and hosting setup are part of the Toolforge milestone.
+entry point defaults to production settings. See the [production and Toolforge guide](docs/toolforge.md) for the
+database requirements, worker commands, and health endpoint.
 
 ### Wikimedia sign-in
 
@@ -116,7 +116,7 @@ Set `ARTICLEGAP_WIKIMEDIA_CLIENT_ID`, `ARTICLEGAP_WIKIMEDIA_CLIENT_SECRET`, and 
 in the server environment to enable sign-in. Use a confidential Wikimedia OAuth 2.0 authorization code consumer
 with the identity-only `mwoauth-authonly` grant. Register the exact HTTPS callback URL ending in
 `/auth/wikimedia/callback/`. Local Django debug mode also accepts a loopback HTTP callback. The app stores the
-public username and central account ID for sign-in. Live Toolforge consumer registration is part of M4.
+public username and central account ID for sign-in.
 [Wikimedia app guidelines](https://meta.wikimedia.org/wiki/OAuth_app_guidelines)
 
 Use a branch and open a PR for each roadmap item. Keep commits focused, and squash-merge after CI passes and review
