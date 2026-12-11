@@ -12,7 +12,7 @@ Open http://127.0.0.1:8000/. Set `ARTICLEGAP_LOCAL_PORT` in `.env` to use a diff
 The web service migrates MariaDB and prepares compressed static assets before it accepts requests. A separate worker
 starts after the database-backed health probe succeeds and picks up queued runs. Verify both services with
 `docker compose ps` and look at run processing with `docker compose logs -f worker`.
-Run `python scripts/smoke_docker.py http://127.0.0.1:8000` to check the database connection, home page,
+Run `python scripts/smoke_docker.py --port 8000` to check the database connection, home page,
 compressed stylesheet, sitemap, and API response.
 
 To use Wikimedia sign-in, set the three OAuth variables from the [README](../README.md#wikimedia-sign-in)
