@@ -14,13 +14,13 @@ jobs:
     name: Checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv sync --locked
-      - run: uv run --locked ruff check .
-      - run: uv run --locked ruff format --check .
-      - run: uv run --locked mypy
-      - run: uv run --locked python manage.py check
-      - run: uv run --locked pytest
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+      - run: uv sync --locked --no-build
+      - run: uv run --locked --no-build ruff check .
+      - run: uv run --locked --no-build ruff format --check .
+      - run: uv run --locked --no-build mypy
+      - run: uv run --locked --no-build python manage.py check
+      - run: uv run --locked --no-build pytest
