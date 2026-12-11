@@ -20,7 +20,8 @@ in July 2024.
 
 ## Status
 
-M1 is underway. The Django foundation and automated checks are in place. Wikimedia data collection is next.
+M1 is underway. The Django foundation, automated checks and MediaWiki Action API client are in place.
+Fetching WikiProject assessments is next.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
