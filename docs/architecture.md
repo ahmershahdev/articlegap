@@ -15,8 +15,8 @@ ArticleGap starts as a single Django application. The CLI and results page share
 ## From WikiProject to ranked gaps
 
 1. Read English WikiProject assessments through `AssessmentSource`. `WP1Client` streams one project at a time and yields each main-namespace article title with its quality and importance labels. See the [source decision](decisions.md).
-2. Resolve redirects to canonical English article identities and deduplicate candidates. Exclude disambiguation pages. Keep assessed list articles eligible under the same gap rule as other articles.
-3. Check for a link to the requested Wikipedia. A candidate is a gap when the target-language link is absent. An upstream error fails the check and is eligible for retry.
+2. `gaps.discovery.find_gaps()` validates the target Wikipedia code and asks the Action API for canonical pages, target-language links and the disambiguation property. It skips disambiguation pages, missing pages, circular redirects and targets outside the English article namespace. Assessed lists follow the same gap rule as other articles.
+3. A candidate is a gap when the canonical page has no link to the target edition after all response fragments have been read. Deduplicate by English page ID. When both a redirect and its canonical title have assessments, prefer the canonical assessment. Otherwise retain the first assessment for that page from the source. An upstream failure or unexplained missing response aborts the check.
 4. Rank eligible candidates and pass the same ranked rows to the CLI and web views.
 
 Use a descriptive Wikimedia User-Agent with a contact address. Keep request concurrency bounded and have the Action API client handle `maxlag` and continuation. Cover redirects, disambiguation pages, lists and failed lookups with fixtures.

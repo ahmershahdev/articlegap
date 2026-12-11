@@ -20,8 +20,9 @@ in July 2024.
 
 ## Status
 
-M1 is underway. The Django foundation, automated checks and MediaWiki Action API client are in place. The WP1 client
-can fetch an English WikiProject's article assessments. Checking which articles have a target-language link is next.
+M1 is underway. The gap-finding service reads English WikiProject assessments from WP1 and finds articles without a
+link to the target Wikipedia. It resolves redirects, excludes disambiguation pages and keeps assessed lists eligible.
+Ranking is next.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
