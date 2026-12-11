@@ -7,6 +7,7 @@ from config.metadata import favicon, robots, sitemap
 from gaps.micro_tasks import work_list_micro_tasks
 from gaps.paths import RecordKeyConverter
 from gaps.progress import work_list_progress
+from gaps.snapshots import gap_history
 from gaps.views import gap_run, gap_run_export, gap_search
 from gaps.work_items import work_item_detail
 from gaps.work_lists import create_work_list, my_work_lists, work_list_detail
@@ -24,6 +25,7 @@ urlpatterns = [
     path("auth/wikimedia/callback/", callback, name="wikimedia-callback"),
     path("auth/sign-out/", sign_out, name="sign-out"),
     path("runs/<record:run_id>/", gap_run, name="gap-run"),
+    path("runs/<record:run_id>/history/", gap_history, name="gap-history"),
     path(
         "runs/<record:run_id>/work-lists/new/",
         create_work_list,

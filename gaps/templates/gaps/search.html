@@ -26,6 +26,7 @@
       <section class="run-summary" aria-labelledby="run-heading">
         <h2 id="run-heading">{% translate "Current status" %}</h2>
         <p><strong>{{ run.get_status_display }}</strong>{% if run.status == 'running' %} · {{ run.get_phase_display }}{% endif %}</p>
+        {% if run.status == 'completed' %}<p><a href="{% url 'gap-history' run.url_key %}">{% translate "Gap history" %}</a></p>{% endif %}
         {% if run.phase == 'metadata' %}
           <p>{% blocktranslate with total=run.candidate_count %}{{ metadata_checked }} of {{ total }} articles checked for length and categories{% endblocktranslate %}</p>
         {% elif run.phase == 'pageviews' %}

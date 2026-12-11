@@ -1,3 +1,4 @@
+from hashlib import sha256
 from uuid import uuid4
 
 from django.conf import settings
@@ -8,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from accounts.models import User
 
 from .paths import record_key
+from .sources.wp1 import project_identifier
 
 
 class RunStatus(models.TextChoices):
@@ -54,6 +56,25 @@ class GapRun(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=("status", "queued_at"))]
+
+
+class Snapshot(models.Model):
+    run = models.OneToOneField(GapRun, primary_key=True, on_delete=models.CASCADE)
+    scope = models.CharField(max_length=64)
+    requested_at = models.DateTimeField()
+    gap_count = models.PositiveIntegerField()
+
+    @staticmethod
+    def scope_for(project: str, language: str) -> str:
+        key = f"{project_identifier(project)}\0{language.lower()}"
+        return sha256(key.encode()).hexdigest()
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=("scope", "-requested_at"), name="gap_snapshot_scope_date"
+            )
+        ]
 
 
 class RunCreationQuota(models.Model):

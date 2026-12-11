@@ -53,7 +53,7 @@ Target: 2027-04-18. English and Urdu interfaces, with production setup documente
 Target: 2027-05-16. Proof the ranking helps, and a release.
 
 - [x] Compare rankings with a hand-picked list for two WikiProjects and publish the result, good or bad
-- [ ] Gap snapshots over time: is the gap closing?
+- [x] Gap snapshots over time: is the gap closing?
 - [ ] Public read-only API with documentation
 - [ ] User guide for organisers, contributor guide, security policy
 - [ ] Screenshots, walkthrough video, portfolio page, tagged release v1.0.0

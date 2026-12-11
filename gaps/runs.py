@@ -10,7 +10,7 @@ from django.db.models import F, Q, QuerySet
 from django.utils import timezone
 
 from .discovery import GapCandidate
-from .models import GapItem, GapItemCategory, GapRun, RunPhase, RunStatus
+from .models import GapItem, GapItemCategory, GapRun, RunPhase, RunStatus, Snapshot
 from .ranking import RankedGap, ScoreParts, ScoreWeights, rank_gaps
 from .services import discover_project, pageview_window
 from .sources.http import HTTPResponse, send
@@ -268,6 +268,12 @@ def _publish(claim: RunClaim) -> None:
             status=RunStatus.COMPLETED,
             lease_token=None,
             lease_expires_at=None,
+        )
+        Snapshot.objects.create(
+            run=run,
+            scope=Snapshot.scope_for(run.project, run.language),
+            requested_at=run.created_at,
+            gap_count=len(items),
         )
 
 

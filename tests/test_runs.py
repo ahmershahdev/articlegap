@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from gaps.discovery import GapCandidate
-from gaps.models import GapItem, GapRun, RunPhase, RunStatus
+from gaps.models import GapItem, GapRun, RunPhase, RunStatus, Snapshot
 from gaps.ranking import DEFAULT_WEIGHTS, ScoreWeights
 from gaps.runs import (
     change_run_status,
@@ -86,6 +86,7 @@ def test_retry_resumes_after_saved_observations_and_reuses_the_date_window(
     assert (run.pageviews_checked, run.candidate_count) == (1, 2)
     assert run.error == "Pageviews unavailable."
     assert list(saved_results(run)) == []
+    assert not Snapshot.objects.filter(run=run).exists()
 
     source.fetch = lambda title: PageviewStats(500, 28, 30)
     monkeypatch.setattr(
@@ -109,6 +110,7 @@ def test_retry_resumes_after_saved_observations_and_reuses_the_date_window(
     )
     assert [row.rank for row in saved_results(run)] == [1, 2]
     assert b"Ranked gaps" in client.get(url).content
+    assert Snapshot.objects.get(run=run).gap_count == 2
     assert len(source.requests) == 3
 
 
