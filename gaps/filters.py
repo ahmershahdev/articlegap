@@ -72,3 +72,12 @@ class ResultFilters(forms.Form):
                 if value is not None and value != ""
             }
         )
+
+
+def filter_items(
+    items: QuerySet[GapItem], query: QueryDict
+) -> tuple[ResultFilters, QuerySet[GapItem] | None]:
+    form = ResultFilters(items, query or None)
+    if not form.is_bound:
+        return form, items
+    return form, form.apply(items) if form.is_valid() else None
