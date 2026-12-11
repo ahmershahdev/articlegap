@@ -99,26 +99,28 @@ class RunClaim:
         )
 
 
-def claim_next_run() -> RunClaim | None:
+def claim_next_run(*, run_id: UUID | None = None) -> RunClaim | None:
     while True:
         now = timezone.now()
         eligible = GapRun.objects.filter(
             Q(status=RunStatus.QUEUED)
             | Q(status=RunStatus.RUNNING, lease_expires_at__lte=now)
         )
-        run_id = (
+        if run_id is not None:
+            eligible = eligible.filter(pk=run_id)
+        next_id = (
             eligible.order_by("queued_at", "pk").values_list("pk", flat=True).first()
         )
-        if run_id is None:
+        if next_id is None:
             return None
         token = uuid4()
-        updated = eligible.filter(pk=run_id).update(
+        updated = eligible.filter(pk=next_id).update(
             status=RunStatus.RUNNING,
             lease_token=token,
             lease_expires_at=now + LEASE_DURATION,
         )
         if updated:
-            run = GapRun.objects.filter(pk=run_id, lease_token=token).first()
+            run = GapRun.objects.filter(pk=next_id, lease_token=token).first()
             if run is not None:
                 return RunClaim(run, token)
 

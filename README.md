@@ -26,6 +26,7 @@ execute in a separate worker and can be reopened, canceled, retried, or resumed.
 resolves redirects, skips disambiguation pages, and keeps assessed lists eligible.
 Saved results can be filtered by importance, quality class, minimum views, English article length, and topic category.
 Download the filtered rows as CSV or JSON, or open the wikitext table to copy into a wiki page.
+The [large-project benchmark](docs/performance.md) records runtime, API request counts, and how to reproduce the run.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |

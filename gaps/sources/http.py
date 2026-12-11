@@ -1,9 +1,14 @@
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections import Counter
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from http.client import HTTPException
+from time import monotonic, sleep
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 USER_AGENT = "ArticleGap/0.1.0 (https://github.com/ahmershahdev/articlegap)"
@@ -21,7 +26,38 @@ class HTTPResponse:
 type HTTPTransport = Callable[[Request, float], HTTPResponse]
 
 
+@dataclass
+class _RequestCount:
+    minimum_interval: float
+    by_host: Counter[str] = field(default_factory=Counter)
+    next_start: float = 0
+
+    def record(self, request: Request) -> None:
+        wait = self.next_start - monotonic()
+        if wait > 0:
+            sleep(wait)
+        self.next_start = monotonic() + self.minimum_interval
+        self.by_host[urlsplit(request.full_url).hostname or "unknown"] += 1
+
+
+_active_count: ContextVar[_RequestCount | None] = ContextVar(
+    "active_request_count", default=None
+)
+
+
+@contextmanager
+def count_requests(*, minimum_interval: float = 0) -> Iterator[Counter[str]]:
+    count = _RequestCount(minimum_interval)
+    token = _active_count.set(count)
+    try:
+        yield count.by_host
+    finally:
+        _active_count.reset(token)
+
+
 def send(request: Request, timeout: float) -> HTTPResponse:
+    if (count := _active_count.get()) is not None:
+        count.record(request)
     try:
         with urlopen(request, timeout=timeout) as response:
             return HTTPResponse(

@@ -24,7 +24,7 @@ Target: 2027-02-14. Rankings a person can trust and reopen without new API calls
 - [x] Background runs with progress, cancel, retry and resume
 - [x] Filters: importance, quality class, minimum views, article length, topic category
 - [x] CSV and JSON export, and a wikitext table to paste on a wiki page
-- [ ] Measure one large WikiProject end to end and record the time and number of API calls
+- [x] Measure one large WikiProject end to end and record the time and number of API calls in [the benchmark report](performance.md)
 
 ## M3 Work lists for editing groups
 
