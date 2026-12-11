@@ -227,3 +227,6 @@ __marimo__/
 /frontend/node_modules/
 /gaps/static/articlegap/
 /staticfiles/
+
+/frontend/playwright-report/
+/frontend/test-results/

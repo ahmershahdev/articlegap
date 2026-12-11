@@ -15,7 +15,18 @@
       background: #f8faf9;
       font: 1rem/1.55 system-ui, sans-serif;
     }
-    main { width: min(60rem, calc(100% - 2rem)); margin: 0 auto 4rem; }
+    main, body > header { width: min(60rem, calc(100% - 2rem)); margin-inline: auto; }
+    main { margin-block-end: 4rem; }
+    .skip-link {
+      position: absolute;
+      inset-block-start: .5rem;
+      inset-inline-start: .5rem;
+      background: #fff;
+      padding: .5rem .75rem;
+      transform: translateY(-200%);
+      z-index: 1;
+    }
+    .skip-link:focus { transform: none; }
     header { padding: 3.5rem 0 1.75rem; }
     h1, h2 { line-height: 1.1; }
     h1 { font: 700 clamp(2.75rem, 8vw, 4.75rem)/1 Georgia, serif; margin: 0; }
@@ -64,12 +75,13 @@
     .weekly-progress { margin-top: 1rem; }
     .weekly-progress caption { padding: .5rem .75rem; text-align: start; font-weight: 650; }
     td small { display: block; color: #3c515d; }
+    .cdx-table__table__sort-button { color: #17252e; }
     a { color: #15554c; text-underline-offset: .15em; }
   </style>
 </head>
 <body>
-  <main>
-    <header>
+  <a class="skip-link" href="#main-content">{% translate "Skip to main content" %}</a>
+  <header>
       {% block heading %}{% endblock %}
       <form method="post" action="{% url 'set_language' %}" class="run-actions" aria-label="{% translate "Interface language" %}">
         {% csrf_token %}
@@ -91,7 +103,8 @@
           <button type="submit">{% translate "Sign in with Wikimedia" %}</button>
         </form>
       {% endif %}
-    </header>
+  </header>
+  <main id="main-content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 </body>

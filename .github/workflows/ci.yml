@@ -36,3 +36,7 @@ jobs:
       - run: uv run --locked --no-build python manage.py check
       - run: uv run --locked --no-build python manage.py makemigrations --check --dry-run
       - run: uv run --locked --no-build pytest
+      - run: ./node_modules/.bin/playwright install --only-shell --with-deps chromium
+        working-directory: frontend
+      - run: npm run test:browser
+        working-directory: frontend
