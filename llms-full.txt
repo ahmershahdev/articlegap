@@ -60,5 +60,8 @@ method in the repository to reproduce the result.
 Source and documentation: https://github.com/ahmershahdev/articlegap
 Ranking report: https://github.com/ahmershahdev/articlegap/blob/main/docs/ranking-pilot.md
 API reference: https://github.com/ahmershahdev/articlegap/blob/main/docs/api.md
+Docker setup: https://github.com/ahmershahdev/articlegap/blob/main/docs/docker.md
+Project gallery and walkthrough: https://ahmershah.dev/projects/articlegap
+Release packages: https://github.com/ahmershahdev/articlegap/releases
 Maintainer: Syed Ahmer Shah | https://ahmershah.dev | support@ahmershah.dev
 License: MIT

@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
-USER_AGENT = "ArticleGap/0.1.0 (https://github.com/ahmershahdev/articlegap)"
+USER_AGENT = "ArticleGap/1.0.0 (https://github.com/ahmershahdev/articlegap)"
 MAX_RETRY_DELAY = 60
 RETRYABLE_HTTP_STATUSES = {408, 429, 500, 502, 503, 504}
 

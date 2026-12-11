@@ -7,7 +7,7 @@ from urllib.request import Request
 import pytest
 from django.core.cache.backends.locmem import LocMemCache
 
-from gaps.sources.http import HTTPResponse
+from gaps.sources.http import USER_AGENT, HTTPResponse
 from gaps.sources.pageviews import (
     PageviewsClient,
     PageviewsError,
@@ -76,10 +76,7 @@ def test_fetches_an_inclusive_window_and_reuses_its_cached_total(
         "en.wikipedia.org/all-access/user/S%C3%A3o_Paulo%2FHistory/daily/2024013000/2024020100"
     )
     assert request.get_method() == "GET"
-    assert (
-        request.get_header("User-agent")
-        == "ArticleGap/0.1.0 (https://github.com/ahmershahdev/articlegap)"
-    )
+    assert request.get_header("User-agent") == USER_AGENT
     assert store.call_args.kwargs["timeout"] == 86_400
 
 

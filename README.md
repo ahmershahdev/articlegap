@@ -2,9 +2,24 @@
 
 # ArticleGap
 
-Finds important Wikipedia articles that are missing in a language. Pick an English WikiProject and a target
-language (Urdu first), get the missing articles ranked by importance, and turn them into a work list an editing group
-can share and finish.
+Find possible Wikipedia article gaps from English WikiProject assessments. Pick a project and target
+edition, review its ranked candidates, and turn the results into a work list an editing group can share.
+
+[Project gallery](https://ahmershah.dev/projects/articlegap) ·
+[Captioned walkthrough](https://ahmershah.dev/projects/articlegap/walkthrough-720.mp4) ·
+[Case study](https://ahmershah.dev/blogs/articlegap-case-study) ·
+[Article](https://ahmershah.dev/blogs/a-missing-wikipedia-language-link) ·
+[GitHub wiki](https://github.com/ahmershahdev/articlegap/wiki)
+
+## Screenshots
+
+![Rank and score breakdown for seven recorded Semantic Web candidates targeting Urdu](docs/screenshots/results.webp)
+
+| Shared work list | Urdu results |
+|---|---|
+| ![The organiser's Urdu editing workshop work list with claim status](docs/screenshots/workshop.webp) | ![The saved Semantic Web results in right-to-left Urdu](docs/screenshots/urdu.webp) |
+
+The screenshots and walkthrough use the recorded pilot for rankings and local fixture accounts for editing actions.
 
 ## The problem
 
@@ -18,13 +33,13 @@ in July 2024.
 - Scope is a WikiProject, not a single seed article, so a group gets a list that matches its subject
 - Ranking combines WikiProject importance, article quality and pageviews, and shows why an article ranks where it does
 - Lists are shared and tracked: claimed, drafted, published, with publication detected from the wiki itself
-- Works for any language pair; the interface is in English and Urdu, with right-to-left layout
+- Accepts a target Wikipedia edition independently of the English or right-to-left Urdu interface
 
 ## Status
 
 The [Urdu ranking pilot](docs/ranking-pilot.md) compares the default ranking with two baselines over
 recorded Semantic Web and Pakistan gap pools. It includes the shortlist misses and the data to repeat the comparison.
-Open **View gap history** on a completed run to compare the 20 most recent counts for the same WikiProject
+Open **Gap history** on a completed run to compare the 20 most recent counts for the same WikiProject
 and target language. Changes can reflect both new language links and changes to the assessed article pool.
 
 The Django command and results page find articles missing from a target Wikipedia. M2 adds weighted scoring for
@@ -79,18 +94,18 @@ After changing the Urdu catalogue, rebuild it with `uvx --from babel==2.19.0 pyb
 ```mermaid
 erDiagram
     GAP_RUN ||--o| SNAPSHOT : records
-    GAP_RUN ||--o{ GAP_ITEM : ranks
-    GAP_ITEM ||--o{ GAP_ITEM_CATEGORY : has
-    GAP_RUN ||--o{ WORK_LIST : seeds
-    USER ||--o{ WORK_LIST : organises
-    USER }o--o{ WORK_LIST : joins
-    WORK_LIST ||--o{ WORK_ITEM : contains
-    GAP_ITEM ||--o{ WORK_ITEM : identifies
-    USER |o--o{ WORK_ITEM : claims
-    WORK_ITEM ||--o{ WORK_CLAIM : logs
-    WORK_ITEM ||--o{ WORK_CONTRIBUTION : tracks
-    USER |o--o{ WORK_CLAIM : made
-    USER |o--o{ WORK_CONTRIBUTION : authored
+    GAP_RUN ||..o{ GAP_ITEM : ranks
+    GAP_ITEM ||..o{ GAP_ITEM_CATEGORY : has
+    GAP_RUN ||..o{ WORK_LIST : seeds
+    USER ||..o{ WORK_LIST : organises
+    USER }o..o{ WORK_LIST : joins
+    WORK_LIST ||..o{ WORK_ITEM : contains
+    GAP_ITEM ||..o{ WORK_ITEM : identifies
+    USER |o..o{ WORK_ITEM : claims
+    WORK_ITEM ||..o{ WORK_CLAIM : logs
+    WORK_ITEM ||..o{ WORK_CONTRIBUTION : tracks
+    USER |o..o{ WORK_CLAIM : made
+    USER |o..o{ WORK_CONTRIBUTION : authored
     GAP_RUN {
         uuid id PK
         string project
@@ -190,6 +205,7 @@ public username and central account ID for sign-in.
 - [Architecture](docs/architecture.md), [API reference](docs/api.md), and [Toolforge runbook](docs/toolforge.md)
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md)
 - [Documentation index for assistants](llms.txt) and [plain-text handbook](llms-full.txt)
+- [Release packages, captions and checksums](https://github.com/ahmershahdev/articlegap/releases)
 
 ## Out of scope
 
