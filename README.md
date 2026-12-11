@@ -74,8 +74,8 @@ uv run --locked python manage.py runserver
 To build the frontend assets, use Node.js 22.12 or newer. Run `npm ci --ignore-scripts` and `npm run build` from
 `frontend/`. Run `npm test` there for the frontend unit tests.
 Install the Playwright Chromium browser with `npm exec --offline -- playwright install --only-shell chromium`, then run
-`npm run test:browser` from `frontend/` to check keyboard navigation, screen-reader semantics, and accessibility
-in English and Urdu. The suite uses a temporary database and blocks requests outside the fixture server.
+`npm run test:browser` from `frontend/` to check accessibility and the run, results, and work-list journeys in
+English and Urdu. The suite uses a temporary database and a local Wikimedia sign-in fixture.
 
 For web runs, leave a worker running in a second terminal with `uv run --locked python manage.py process_gap_runs`.
 Open `http://127.0.0.1:8000/` and submit a run to get its status URL. Use the project's exact WP1 name, with spaces

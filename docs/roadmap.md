@@ -46,7 +46,7 @@ Target: 2027-04-18. English and Urdu interfaces, with production setup documente
 - [x] Accessibility pass with keyboard and screen reader, automated checks in CI
 - [x] Prepare Toolforge hosting: production database, job commands, OAuth setup and health endpoint
 - [x] Rate limits and an abuse check on run creation
-- [ ] Playwright tests for the main journeys in both languages
+- [x] Playwright tests for the main journeys in both languages
 
 ## M5 Evidence, docs and v1.0.0
 
