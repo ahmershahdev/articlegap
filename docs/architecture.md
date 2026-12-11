@@ -9,7 +9,7 @@ ArticleGap starts as a single Django application. The CLI and results page share
 | `config/` | Django settings, URL routing and WSGI entry point. Development and tests use SQLite, with an in-memory database in tests. |
 | `gaps/sources/` | One client per Wikimedia service behind a typed interface. Adapters translate API responses into application data and own batching, continuation, timeouts, retries and request etiquette. Unit tests use fakes or fixtures. |
 | `gaps/` application services | Obtain assessments, resolve candidates and check target-language links. The command, web views and future background worker call these services. |
-| `gaps/ranking.py` | Pure ranking functions that return the order and the inputs or score parts needed to explain it. M1 sorts by importance, then quality, with a stable tie-breaker. M2 adds pageviews and configurable weights. |
+| `gaps/ranking.py` | Pure ranking functions that return each weighted contribution, total score, and rank. |
 | Django models | Store run inputs, ranked results and work-list state. Reopening a saved run reads its stored results. |
 
 ## From WikiProject to ranked gaps
@@ -17,7 +17,7 @@ ArticleGap starts as a single Django application. The CLI and results page share
 1. Read English WikiProject assessments through `AssessmentSource`. `WP1Client` streams one project at a time and yields each main-namespace article title with its quality and importance labels. See the [source decision](decisions.md).
 2. `gaps.discovery.find_gaps()` validates the target Wikipedia code and asks the Action API for canonical pages, target-language links and the disambiguation property. It skips disambiguation pages, missing pages, circular redirects and targets outside the English article namespace. Assessed lists follow the same gap rule as other articles.
 3. A candidate is a gap when the canonical page has no link to the target edition after all response fragments have been read. Deduplicate by English page ID. When both a redirect and its canonical title have assessments, prefer the canonical assessment. Otherwise retain the first assessment for that page from the source. An upstream failure or unexplained missing response aborts the check.
-4. `gaps.ranking.rank_gaps()` orders candidates by importance (Top, High, Mid, Low), then quality (FA and FL share the featured tier, followed by A, GA, B, C, Start, Stub, and List). Unknown and unrecognised labels fall below known ones on their scale. Ties use the case-folded title, then page ID. Each result includes both score parts and its rank. [Wikipedia assessment scales](https://en.wikipedia.org/wiki/WikiProject#WikiProjects_and_assessments_of_article_importance_and_quality)
+4. The shared service fetches pageviews for gap candidates when the pageview weight is positive. `gaps.ranking.rank_gaps()` sums the three contributions and orders candidates by descending total, then case-folded title and page ID. The CLI and results page expose the same score parts.
 
 Use a descriptive Wikimedia User-Agent with a contact address. Keep request concurrency bounded and have the Action API client handle `maxlag` and continuation. Cover redirects, disambiguation pages, lists and failed lookups with fixtures.
 
@@ -28,6 +28,18 @@ Use a descriptive Wikimedia User-Agent with a contact address. Keep request conc
 `PageviewsClient.get_views()` fetches daily user pageviews across all access methods for a canonical English Wikipedia title. The start and end dates are inclusive, using completed UTC days from 2015-07-01 onward. It reports the total observed views and how many days had data. A zero count is a valid observation. A 404 or empty response has no observed total because Wikimedia uses 404 for both zero traffic and unavailable data. [Page view analytics](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html) · [Data availability](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/troubleshooting.html)
 
 The client uses Django's default cache, keyed by the title and exact date window. Complete windows are cached for 24 hours. Partial or empty windows are cached for five minutes so delayed data can be picked up. Malformed responses and request failures are surfaced to the caller.
+
+## Weighted scoring
+
+Weights are whole numbers from 0 to 100, with at least one positive weight. Each weight sets the maximum points for one component. Defaults are 50 for importance, 30 for quality, and 20 for pageviews. The total is the sum of the three displayed contributions, each rounded to two decimal places.
+
+| Component | Fraction of its weight |
+| --- | --- |
+| Importance | Top, High, Mid, and Low use 4/4, 3/4, 2/4, and 1/4. Unknown labels earn zero points. |
+| Quality | FA and FL use 8/8, then A, GA, B, C, Start, Stub, and List use 7/8 down to 1/8. Unknown labels earn zero points. |
+| Pageviews | `log10(1 + min(observed_views, 99999)) / 5` compresses the difference between high- and low-traffic articles. The service uses 30 UTC days ending two days ago to allow for reporting lag. |
+
+If Pageviews returns partial data, the score uses the observed total and the results show its coverage. If no total is available, the component earns zero points and the results label the count unavailable. Setting the pageview weight to zero skips Pageviews requests. [Wikipedia assessment scales](https://en.wikipedia.org/wiki/WikiProject#WikiProjects_and_assessments_of_article_importance_and_quality)
 
 ## Saved runs and work lists
 

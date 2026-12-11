@@ -26,10 +26,14 @@
       border: 1px solid #c5d0d1;
       border-radius: .5rem;
     }
+    .fields { display: grid; gap: 1rem; }
     @media (min-width: 42rem) {
-      form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
-      button { margin-top: 1.8rem; }
+      .search-fields { grid-template-columns: 2fr 1fr; }
+      .weight-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; font-weight: 700; }
+    .hint { color: #3c515d; margin: .25rem 0 .75rem; font-size: .9rem; }
     label { display: block; margin-bottom: .25rem; font-weight: 650; }
     input, button {
       box-sizing: border-box;
@@ -39,16 +43,16 @@
       font: inherit;
     }
     input { width: 100%; border: 1px solid #627782; background: #fff; }
-    button { border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
+    button { justify-self: start; border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
     button:hover { background: #0a3e36; }
     :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }
     .errorlist { color: #94312f; padding-left: 1.25rem; margin: .25rem 0 .5rem; }
-    .nonfield { grid-column: 1 / -1; }
     section { margin-top: 2rem; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; background: #fff; text-align: left; }
     th, td { border-bottom: 1px solid #c5d0d1; padding: .65rem .75rem; }
     thead { background: #e8efee; }
+    td small { display: block; color: #3c515d; }
     a { color: #15554c; text-underline-offset: .15em; }
   </style>
 </head>
@@ -60,14 +64,27 @@
     </header>
     <form method="post">
       {% csrf_token %}
-      {{ form.as_div }}
+      {{ form.non_field_errors }}
+      <div class="fields search-fields">
+        <div>{{ form.project.as_field_group }}</div>
+        <div>{{ form.language.as_field_group }}</div>
+      </div>
+      <fieldset aria-describedby="weight-hint">
+        <legend>Score weights</legend>
+        <p class="hint" id="weight-hint">Use whole numbers from 0 to 100. Blank fields use 50 for importance, 30 for quality and 20 for pageviews.</p>
+        <div class="fields weight-fields">
+          <div>{{ form.importance_weight.as_field_group }}</div>
+          <div>{{ form.quality_weight.as_field_group }}</div>
+          <div>{{ form.pageviews_weight.as_field_group }}</div>
+        </div>
+      </fieldset>
       <button type="submit">Find gaps</button>
     </form>
     {% if results is not None %}
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Ranked gaps</h2>
         {% if results %}
-          <p>{{ results|length }} article{{ results|length|pluralize }}</p>
+          <p>{{ results|length }} article{{ results|length|pluralize }}.{% if form.cleaned_data.weights.pageviews %} Pageviews cover 30 UTC days ending two days ago.{% endif %}</p>
           <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
             <table>
               <thead>
@@ -76,6 +93,8 @@
                   <th scope="col">English article</th>
                   <th scope="col">Importance</th>
                   <th scope="col">Quality</th>
+                  <th scope="col">Pageviews</th>
+                  <th scope="col">Score</th>
                 </tr>
               </thead>
               <tbody>
@@ -83,8 +102,22 @@
                   <tr>
                     <td>{{ row.rank }}</td>
                     <td><a href="https://en.wikipedia.org/?curid={{ row.candidate.page_id }}">{{ row.candidate.title }}</a></td>
-                    <td>{{ row.candidate.importance }}</td>
-                    <td>{{ row.candidate.quality }}</td>
+                    <td>{{ row.candidate.importance }}<small>{{ row.score_parts.importance|floatformat:2 }} pts</small></td>
+                    <td>{{ row.candidate.quality }}<small>{{ row.score_parts.quality|floatformat:2 }} pts</small></td>
+                    <td>
+                      {% if row.pageviews is None %}
+                        Skipped
+                      {% elif row.pageviews.total_views is None %}
+                        Unavailable
+                      {% else %}
+                        {{ row.pageviews.total_views }}
+                        {% if row.pageviews.observed_days != row.pageviews.requested_days %}
+                          <small>{{ row.pageviews.observed_days }} of {{ row.pageviews.requested_days }} days</small>
+                        {% endif %}
+                      {% endif %}
+                      <small>{{ row.score_parts.pageviews|floatformat:2 }} pts</small>
+                    </td>
+                    <td><strong>{{ row.score_parts.total|floatformat:2 }}</strong></td>
                   </tr>
                 {% endfor %}
               </tbody>

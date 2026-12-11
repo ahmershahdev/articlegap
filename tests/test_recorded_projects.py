@@ -9,6 +9,7 @@ from urllib.request import Request
 
 import pytest
 
+from gaps.ranking import ScoreWeights
 from gaps.services import ranked_gaps_for
 from gaps.sources import wp1
 from gaps.sources.http import HTTPResponse
@@ -91,7 +92,7 @@ def test_ranks_recorded_projects(
         "gaps.services.MediaWikiClient", lambda: MediaWikiClient(transport=transport)
     )
 
-    rows = ranked_gaps_for(project, "ur")
+    rows = ranked_gaps_for(project, "ur", weights=ScoreWeights(pageviews=0))
 
     assert [row.rank for row in rows] == list(range(1, count + 1))
     assert [row.candidate.title for row in rows[:3]] == leaders
