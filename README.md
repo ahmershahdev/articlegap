@@ -22,7 +22,7 @@ in July 2024.
 
 M1 is underway. The gap-finding service reads English WikiProject assessments from WP1 and finds articles without a
 link to the target Wikipedia. It resolves redirects, excludes disambiguation pages and keeps assessed lists eligible.
-Ranking is next.
+It ranks gaps by WikiProject importance and then article quality. The command and results page are next.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
