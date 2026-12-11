@@ -1,0 +1,32 @@
+# ArticleGap architecture
+
+ArticleGap starts as a single Django application. The CLI and results page share the same gap-finding service. Django serves the first results page, and Vue with Wikimedia Codex later uses the same run data for the interactive interface.
+
+## Component boundaries
+
+| Component | Responsibility |
+| --- | --- |
+| `config/` | Django settings, URL routing and WSGI entry point. Development and tests use SQLite, with an in-memory database in tests. |
+| `gaps/sources/` | One client per Wikimedia service behind a typed interface. Adapters translate API responses into application data and own batching, continuation, timeouts, retries and request etiquette. Unit tests use fakes or fixtures. |
+| `gaps/` application services | Obtain assessments, resolve candidates and check target-language links. The command, web views and future background worker call these services. |
+| `gaps/ranking.py` | Pure ranking functions that return the order and the inputs or score parts needed to explain it. M1 sorts by importance, then quality, with a stable tie-breaker. M2 adds pageviews and configurable weights. |
+| Django models | Store run inputs, ranked results and work-list state. Reopening a saved run reads its stored results. |
+
+## From WikiProject to ranked gaps
+
+1. Read English WikiProject assessments through the assessment source. Compare WP1 with assessment categories before choosing the source and record that decision.
+2. Resolve redirects to canonical English article identities and deduplicate candidates. Exclude disambiguation pages. Keep assessed list articles eligible under the same gap rule as other articles.
+3. Check for a link to the requested Wikipedia. A candidate is a gap when the target-language link is absent. An upstream error fails the check and is eligible for retry.
+4. Rank eligible candidates and pass the same ranked rows to the CLI and web views.
+
+Use a descriptive Wikimedia User-Agent with a contact address. Keep request concurrency bounded and have the Action API client handle `maxlag` and continuation. Cover redirects, disambiguation pages, lists and failed lookups with fixtures.
+
+## Saved runs and work lists
+
+`Project` identifies an English WikiProject. `Article` identifies a canonical English page. A `GapRun` records the project, target language, timestamp, ranking parameters and progress. Its `GapItem` rows capture article identity, rank and score parts. When M2 moves runs into the background, persist progress at batch boundaries so retries can resume and write each run/article result once. Publish the completed ranking together so a reopened run sees one consistent result.
+
+In M3, a `WorkList` references a completed run and `WorkItem` tracks the editor and state for a selected article. Claims must be atomic. A publication check verifies the target-language link before marking an item published. M5 adds `Snapshot` for comparisons over time.
+
+## Toolforge
+
+Confirm the supported database, job runner, WSGI hosting and OAuth setup from the current Toolforge documentation before deployment. Keep the gap-finding service callable without an HTTP request so the same code can run inside a worker.
