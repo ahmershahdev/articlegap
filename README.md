@@ -20,8 +20,8 @@ in July 2024.
 
 ## Status
 
-M1 is underway. The Django foundation, automated checks and MediaWiki Action API client are in place.
-Fetching WikiProject assessments is next.
+M1 is underway. The Django foundation, automated checks and MediaWiki Action API client are in place. The WP1 client
+can fetch an English WikiProject's article assessments. Checking which articles have a target-language link is next.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |

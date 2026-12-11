@@ -14,7 +14,7 @@ ArticleGap starts as a single Django application. The CLI and results page share
 
 ## From WikiProject to ranked gaps
 
-1. Read English WikiProject assessments through the assessment source. Compare WP1 with assessment categories before choosing the source and record that decision.
+1. Read English WikiProject assessments through `AssessmentSource`. `WP1Client` streams one project at a time and yields each main-namespace article title with its quality and importance labels. See the [source decision](decisions.md).
 2. Resolve redirects to canonical English article identities and deduplicate candidates. Exclude disambiguation pages. Keep assessed list articles eligible under the same gap rule as other articles.
 3. Check for a link to the requested Wikipedia. A candidate is a gap when the target-language link is absent. An upstream error fails the check and is eligible for retry.
 4. Rank eligible candidates and pass the same ranked rows to the CLI and web views.

@@ -9,7 +9,7 @@ Target: 2027-01-31. A command and one page that list the missing articles of a W
 
 - [x] Django project, settings per environment, CI with tests, Ruff and type checks
 - [x] Action API client with batching, continuation, retries and a proper User-Agent
-- [ ] Fetch a WikiProject's articles with importance and quality; compare WP1's API with assessment categories and record the choice in `docs/decisions.md`
+- [x] Fetch a WikiProject's articles with importance and quality; compare WP1's API with assessment categories and record the choice in `docs/decisions.md`
 - [ ] Find articles without an interlanguage link to the target language; handle redirects and disambiguation pages
 - [ ] First ranking by importance, then quality
 - [ ] `find_gaps <project> --lang ur` command and a server-rendered results page
