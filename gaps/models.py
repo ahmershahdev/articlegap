@@ -133,6 +133,7 @@ class WorkItem(models.Model):
     revision = models.PositiveBigIntegerField(default=0)
     publication_detected_at = models.DateTimeField(null=True, blank=True)
     published_title = models.TextField(blank=True)
+    progress_collected_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -148,5 +149,35 @@ class WorkItem(models.Model):
                     )
                 ),
                 name="work_item_publication_details",
+            ),
+        ]
+
+
+class WorkClaim(models.Model):
+    work_item = models.ForeignKey(
+        WorkItem, on_delete=models.CASCADE, related_name="claims"
+    )
+    editor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class WorkContribution(models.Model):
+    work_item = models.ForeignKey(
+        WorkItem, on_delete=models.CASCADE, related_name="contributions"
+    )
+    editor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True
+    )
+    revision_id = models.PositiveBigIntegerField()
+    edited_at = models.DateTimeField()
+    words_added = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("work_item", "revision_id"),
+                name="work_contribution_unique_revision",
             ),
         ]

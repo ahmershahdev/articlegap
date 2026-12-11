@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from django import forms
+from django.db import transaction
 from django.db.models import F
 from django.http import HttpRequest, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,7 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
 
-from .models import WorkItem
+from .models import WorkClaim, WorkItem
 
 
 class WorkItemActionForm(forms.Form):
@@ -26,6 +27,7 @@ class WorkItemActionForm(forms.Form):
     )
 
 
+@transaction.atomic
 def _apply_action(item: WorkItem, user: User, form: WorkItemActionForm) -> bool:
     items = WorkItem.objects.filter(
         pk=item.pk,
@@ -35,11 +37,12 @@ def _apply_action(item: WorkItem, user: User, form: WorkItemActionForm) -> bool:
     next_revision = F("revision") + 1
     action = form.cleaned_data["action"]
     if action == "claim":
-        return bool(
-            items.filter(claimed_by__isnull=True).update(
-                claimed_by=user, revision=next_revision
-            )
-        )
+        if not items.filter(claimed_by__isnull=True).update(
+            claimed_by=user, revision=next_revision
+        ):
+            return False
+        WorkClaim.objects.create(work_item=item, editor=user)
+        return True
 
     owned_items = items.filter(claimed_by=user)
     if action == "release":

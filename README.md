@@ -73,6 +73,9 @@ Run `uv run --locked python manage.py check_publications` to check pending work 
 `check_publications --watch` in a separate worker to check immediately and repeat each hour. The checks use saved
 page IDs. Opening a work list displays the stored publication status.
 
+Run `uv run --locked python manage.py collect_work_progress` after the publication check to collect word estimates
+from public revisions of newly published work items.
+
 Weights default to 50 for importance, 30 for quality, and 20 for pageviews. Adjust them in the web form or with
 `--importance-weight`, `--quality-weight`, and `--pageviews-weight`. A pageview weight of zero skips those lookups.
 
