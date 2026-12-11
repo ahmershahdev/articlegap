@@ -68,6 +68,10 @@ The shared progress page combines current item totals with recorded claim events
 estimates. Weekly reports use Monday boundaries in UTC. Publications credit the claimant at detection. Word
 estimates credit the public revision author. Claims made before event tracking still appear in the current totals.
 
+Work lists stream a micro-task CSV from unpublished items in saved rank order. Each item produces a lead
+paragraph task and an infobox task. Rows include the target language, source and work item links, and whether
+the item is available or claimed. The export reads saved data and reuses the results CSV's cell escaping.
+
 M5 adds snapshots for comparisons over time.
 
 ## Wikimedia sign-in
