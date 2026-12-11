@@ -8,7 +8,7 @@ and the README describes what now works.
 Target: 2027-01-31. A command and one page that list the missing articles of a WikiProject in a target language, ranked by importance.
 
 - [x] Django project, settings per environment, CI with tests, Ruff and type checks
-- [ ] Action API client with batching, continuation, retries and a proper User-Agent
+- [x] Action API client with batching, continuation, retries and a proper User-Agent
 - [ ] Fetch a WikiProject's articles with importance and quality; compare WP1's API with assessment categories and record the choice in `docs/decisions.md`
 - [ ] Find articles without an interlanguage link to the target language; handle redirects and disambiguation pages
 - [ ] First ranking by importance, then quality

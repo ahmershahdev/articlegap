@@ -21,6 +21,8 @@ ArticleGap starts as a single Django application. The CLI and results page share
 
 Use a descriptive Wikimedia User-Agent with a contact address. Keep request concurrency bounded and have the Action API client handle `maxlag` and continuation. Cover redirects, disambiguation pages, lists and failed lookups with fixtures.
 
+`gaps.sources.mediawiki.MediaWikiClient` implements the `ActionAPI` interface. `iter_query()` streams whole response objects for list and generator queries. `iter_title_query()` does the same for batches of up to 50 titles and finishes each batch's continuation before starting the next. Callers aggregate fragments for a page when a property spans responses. Requests are sequential within each iterator and carry a project contact URL and `maxlag=5`. Transient failures have up to three attempts. If Wikimedia asks for a pause longer than 60 seconds, the client raises so the job can be retried later. [API etiquette](https://www.mediawiki.org/wiki/API:Etiquette) · [Continuation](https://www.mediawiki.org/wiki/API:Continue)
+
 ## Saved runs and work lists
 
 `Project` identifies an English WikiProject. `Article` identifies a canonical English page. A `GapRun` records the project, target language, timestamp, ranking parameters and progress. Its `GapItem` rows capture article identity, rank and score parts. When M2 moves runs into the background, persist progress at batch boundaries so retries can resume and write each run/article result once. Publish the completed ranking together so a reopened run sees one consistent result.
