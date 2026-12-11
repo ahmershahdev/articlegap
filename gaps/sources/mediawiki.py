@@ -122,6 +122,18 @@ class MediaWikiClient:
                 )
             yield from self.iter_query({**params, "titles": "|".join(batch)})
 
+    def parse_revision(self, revision_id: int) -> QueryResponse:
+        return self._request(
+            {
+                **QUERY_DEFAULTS,
+                "action": "parse",
+                "oldid": str(revision_id),
+                "prop": "text|revid",
+                "disableeditsection": "1",
+                "disablelimitreport": "1",
+            }
+        )
+
     def _request(self, params: QueryParams) -> QueryResponse:
         request = self._build_request(params)
         attempt = 1

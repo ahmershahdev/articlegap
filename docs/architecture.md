@@ -58,6 +58,12 @@ A work item is available when it has no claimant. Organisers and editors can cla
 
 The publication worker groups pending work items by target language and checks up to 50 distinct English page IDs at a time. It uses the saved ID to follow page moves and skips deleted pages, redirects and disambiguation pages. A matching interlanguage link records its target title and the first time the worker observed the link. This closes the item and preserves its claimant and note. The observation records when the link was detected. Authorship and the date of the first edit are separate from detection. Each batch is validated before its updates are committed, and later runs skip published items. [MediaWiki language links API](https://www.mediawiki.org/wiki/API:Langlinks)
 
+Successful claims write a timestamped event in the same transaction as the item update. The progress collector scans
+the linked target article from list creation through publication detection. It matches public revision authors to the
+organiser and joined editors through their Wikimedia central IDs. For each matching revision, the collector saves
+the positive difference in approximate rendered word counts between that revision and its parent. It can retry
+unfinished items without duplicating contributions. Raw article text stays out of the database. [MediaWiki revisions API](https://www.mediawiki.org/wiki/API:Revisions) [CentralAuth API](https://www.mediawiki.org/wiki/Extension:CentralAuth/API)
+
 M5 adds snapshots for comparisons over time.
 
 ## Wikimedia sign-in
