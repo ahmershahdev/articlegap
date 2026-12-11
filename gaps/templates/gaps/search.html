@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArticleGap</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #17252e;
+      background: #f8faf9;
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+    main { width: min(60rem, calc(100% - 2rem)); margin: 0 auto 4rem; }
+    header { padding: 3.5rem 0 1.75rem; }
+    h1, h2 { line-height: 1.1; }
+    h1 { font: 700 clamp(2.75rem, 8vw, 4.75rem)/1 Georgia, serif; margin: 0; }
+    h2 { margin-top: 0; }
+    header p { max-width: 42rem; color: #3c515d; margin-bottom: 0; }
+    form {
+      display: grid;
+      gap: 1.25rem;
+      align-items: start;
+      padding: 1.5rem;
+      background: #fff;
+      border: 1px solid #c5d0d1;
+      border-radius: .5rem;
+    }
+    @media (min-width: 42rem) {
+      form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+      button { margin-top: 1.8rem; }
+    }
+    label { display: block; margin-bottom: .25rem; font-weight: 650; }
+    input, button {
+      box-sizing: border-box;
+      min-height: 2.75rem;
+      border-radius: .25rem;
+      padding: .45rem .75rem;
+      font: inherit;
+    }
+    input { width: 100%; border: 1px solid #627782; background: #fff; }
+    button { border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
+    button:hover { background: #0a3e36; }
+    :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }
+    .errorlist { color: #94312f; padding-left: 1.25rem; margin: .25rem 0 .5rem; }
+    .nonfield { grid-column: 1 / -1; }
+    section { margin-top: 2rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; text-align: left; }
+    th, td { border-bottom: 1px solid #c5d0d1; padding: .65rem .75rem; }
+    thead { background: #e8efee; }
+    a { color: #15554c; text-underline-offset: .15em; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ArticleGap</h1>
+      <p>Find ranked gaps for an English WikiProject in another language edition of Wikipedia.</p>
+    </header>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit">Find gaps</button>
+    </form>
+    {% if results is not None %}
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">Ranked gaps</h2>
+        {% if results %}
+          <p>{{ results|length }} article{{ results|length|pluralize }}</p>
+          <div class="table-wrap" role="region" aria-label="Ranked gap results" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">English article</th>
+                  <th scope="col">Importance</th>
+                  <th scope="col">Quality</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in results %}
+                  <tr>
+                    <td>{{ row.rank }}</td>
+                    <td><a href="https://en.wikipedia.org/?curid={{ row.candidate.page_id }}">{{ row.candidate.title }}</a></td>
+                    <td>{{ row.candidate.importance }}</td>
+                    <td>{{ row.candidate.quality }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p>No gaps found for this project and language.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

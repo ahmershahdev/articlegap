@@ -1,3 +1,5 @@
-from django.urls import URLPattern, URLResolver
+from django.urls import path
 
-urlpatterns: list[URLPattern | URLResolver] = []
+from gaps.views import gap_search
+
+urlpatterns = [path("", gap_search, name="gap-search")]

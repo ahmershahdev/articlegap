@@ -22,7 +22,7 @@ in July 2024.
 
 M1 is underway. The gap-finding service reads English WikiProject assessments from WP1 and finds articles without a
 link to the target Wikipedia. It resolves redirects, excludes disambiguation pages and keeps assessed lists eligible.
-It ranks gaps by WikiProject importance and then article quality. The command and results page are next.
+It ranks gaps by WikiProject importance and then article quality. The Django command and results page are available locally.
 See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 
 | Milestone | Target | Result |
@@ -44,6 +44,16 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run th
 
 ```sh
 uv sync --locked
+uv run --locked python manage.py find_gaps Pitcairn_Islands --lang ur
+uv run --locked python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/` for the results page. Use the project's exact WP1 name, with spaces or underscores,
+and a target Wikipedia code such as `ur`. Both entry points fetch live data. Large projects take longer to run.
+
+To verify a change locally, run:
+
+```sh
 uv run --locked python manage.py check
 uv run --locked ruff check .
 uv run --locked ruff format --check .
