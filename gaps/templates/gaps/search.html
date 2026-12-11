@@ -4,15 +4,25 @@
 {% block assets %}
   {% if results %}{% include "gaps/codex_assets.html" %}{% endif %}
 {% endblock %}
+{% block main_class %}{% if not run %}landing-grid{% endif %}{% endblock %}
 {% block heading %}
-      <h1>ArticleGap</h1>
-      <p>{% translate "Find ranked gaps for an English WikiProject in another language edition of Wikipedia." %}</p>
+      {% if run %}
+        <h1>{{ run.project }} · <bdi>{{ run.language }}</bdi></h1>
+      {% else %}
+        <h1>{% translate "Find article gaps" %}</h1>
+        <p>{% translate "Find ranked gaps for an English WikiProject in another language edition of Wikipedia." %}</p>
+        <div class="edition-art" aria-hidden="true">
+          <div class="edition-sheet"><i></i><i></i><i></i></div>
+          <span class="edition-gap"></span>
+          <div class="edition-sheet edition-missing"><i></i><i></i><i></i></div>
+        </div>
+      {% endif %}
 {% endblock %}
 {% block content %}
     {% if run %}
       <p><a href="{% url 'gap-search' %}">{% translate "New run" %}</a></p>
-      <section aria-labelledby="run-heading">
-        <h2 id="run-heading">{{ run.project }} · {{ run.language }}</h2>
+      <section class="run-summary" aria-labelledby="run-heading">
+        <h2 id="run-heading">{% translate "Current status" %}</h2>
         <p><strong>{{ run.get_status_display }}</strong>{% if run.status == 'running' %} · {{ run.get_phase_display }}{% endif %}</p>
         {% if run.phase == 'metadata' %}
           <p>{% blocktranslate with total=run.candidate_count %}{{ metadata_checked }} of {{ total }} articles checked for length and categories{% endblocktranslate %}</p>
@@ -36,7 +46,8 @@
         {% endif %}
       </section>
     {% else %}
-    <form method="post">
+    <form method="post" class="search-panel" aria-labelledby="search-panel-title">
+      <h2 id="search-panel-title">{% translate "Start a gap search" %}</h2>
       {% csrf_token %}
       {{ form.website }}
       {{ form.non_field_errors }}
@@ -53,7 +64,7 @@
           <div>{{ form.pageviews_weight.as_field_group }}</div>
         </div>
       </fieldset>
-      <button type="submit">{% translate "Start run" %}</button>
+      <button class="start-run" type="submit">{% translate "Start run" %} <span aria-hidden="true">↗</span></button>
     </form>
     {% endif %}
     {% if filters %}

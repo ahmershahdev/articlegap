@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n static %}
 <!doctype html>
 {% get_current_language as current_language %}
 {% get_current_language_bidi as is_rtl %}
@@ -6,106 +6,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4e9">
   <title>{% block title %}ArticleGap{% endblock %}</title>
+  <link rel="icon" href="{% static 'site/favicon.ico' %}" sizes="any">
+  <link rel="stylesheet" href="{% static 'site/theme.css' %}">
   {% block assets %}{% endblock %}
-  <style>
-    :root {
-      color-scheme: light;
-      color: #17252e;
-      background: #f8faf9;
-      font: 1rem/1.55 system-ui, sans-serif;
-    }
-    main, body > header { width: min(60rem, calc(100% - 2rem)); margin-inline: auto; }
-    main { margin-block-end: 4rem; }
-    .skip-link {
-      position: absolute;
-      inset-block-start: .5rem;
-      inset-inline-start: .5rem;
-      background: #fff;
-      padding: .5rem .75rem;
-      transform: translateY(-200%);
-      z-index: 1;
-    }
-    .skip-link:focus { transform: none; }
-    header { padding: 3.5rem 0 1.75rem; }
-    h1, h2 { line-height: 1.1; }
-    h1 { font: 700 clamp(2.75rem, 8vw, 4.75rem)/1 Georgia, serif; margin: 0; }
-    h2 { margin-top: 0; }
-    header p { max-width: 42rem; color: #3c515d; margin-bottom: 0; }
-    form {
-      display: grid;
-      gap: 1.25rem;
-      align-items: start;
-      padding: 1.5rem;
-      background: #fff;
-      border: 1px solid #c5d0d1;
-      border-radius: .5rem;
-    }
-    .run-actions { display: flex; flex-wrap: wrap; padding: 0; background: transparent; border: 0; align-items: center; }
-    .fields { display: grid; gap: 1rem; }
-    @media (min-width: 42rem) {
-      .search-fields { grid-template-columns: 2fr 1fr; }
-      .weight-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .filter-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-    legend { padding: 0; font-weight: 700; }
-    .shared-note { overflow-wrap: anywhere; }
-    .hint { color: #3c515d; margin: .25rem 0 .75rem; font-size: .9rem; }
-    label { display: block; margin-bottom: .25rem; font-weight: 650; }
-    input, select, textarea, button {
-      box-sizing: border-box;
-      min-height: 2.75rem;
-      border-radius: .25rem;
-      padding: .45rem .75rem;
-      font: inherit;
-    }
-    input, select, textarea { width: 100%; border: 1px solid #627782; background: #fff; }
-    button { justify-self: start; border: 1px solid #15554c; background: #15554c; color: #fff; font-weight: 650; cursor: pointer; }
-    button:hover { background: #0a3e36; }
-    :focus-visible { outline: .2rem solid #1668af; outline-offset: .15rem; }
-    .errorlist { color: #94312f; padding-inline-start: 1.25rem; margin: .25rem 0 .5rem; }
-    section { margin-top: 2rem; }
-    .page-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
-    .export-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-bottom: 1rem; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; background: #fff; text-align: start; }
-    th, td { border-bottom: 1px solid #c5d0d1; padding: .65rem .75rem; }
-    thead { background: #e8efee; }
-    .weekly-progress { margin-top: 1rem; }
-    .weekly-progress caption { padding: .5rem .75rem; text-align: start; font-weight: 650; }
-    td small { display: block; color: #3c515d; }
-    .cdx-table__table__sort-button { color: #17252e; }
-    a { color: #15554c; text-underline-offset: .15em; }
-  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">{% translate "Skip to main content" %}</a>
-  <header>
-      {% block heading %}{% endblock %}
-      <form method="post" action="{% url 'set_language' %}" class="run-actions" aria-label="{% translate "Interface language" %}">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button type="submit" name="language" value="en" lang="en" aria-pressed="{% if current_language == 'en' %}true{% else %}false{% endif %}">English</button>
-        <button type="submit" name="language" value="ur" lang="ur" aria-pressed="{% if current_language == 'ur' %}true{% else %}false{% endif %}">اردو</button>
-      </form>
-      {% if user.is_authenticated %}
-        <form class="run-actions" method="post" action="{% url 'sign-out' %}">
-          {% csrf_token %}
-          <span>{{ user.wikimedia_username|default:user.username }}</span>
-          <a href="{% url 'my-work-lists' %}">{% translate "My work lists" %}</a>
-          <button type="submit">{% translate "Sign out" %}</button>
-        </form>
-      {% elif wikimedia_sign_in_enabled %}
-        <form class="run-actions" method="post" action="{% url 'wikimedia-sign-in' %}">
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="wordmark" href="{% url 'gap-search' %}">
+        <img src="{% static 'site/logo.png' %}" alt="" width="37" height="37">
+        <span lang="en" dir="ltr">ArticleGap</span>
+      </a>
+      <div class="header-controls">
+        <form method="post" action="{% url 'set_language' %}" class="language-switch" aria-label="{% translate 'Interface language' %}">
           {% csrf_token %}
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          <button type="submit">{% translate "Sign in with Wikimedia" %}</button>
+          <button type="submit" name="language" value="en" lang="en" aria-pressed="{% if current_language == 'en' %}true{% else %}false{% endif %}">English</button>
+          <button type="submit" name="language" value="ur" lang="ur" aria-pressed="{% if current_language == 'ur' %}true{% else %}false{% endif %}">اردو</button>
         </form>
-      {% endif %}
+        {% if user.is_authenticated %}
+          <form class="account-controls" method="post" action="{% url 'sign-out' %}">
+            {% csrf_token %}
+            <bdi>{{ user.wikimedia_username|default:user.username }}</bdi>
+            <a href="{% url 'my-work-lists' %}">{% translate "My work lists" %}</a>
+            <button type="submit">{% translate "Sign out" %}</button>
+          </form>
+        {% elif wikimedia_sign_in_enabled %}
+          <form class="account-controls" method="post" action="{% url 'wikimedia-sign-in' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit">{% translate "Sign in with Wikimedia" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
   </header>
-  <main id="main-content" tabindex="-1">
+  <main id="main-content" class="frame {% block main_class %}{% endblock %}" tabindex="-1">
+    <div class="page-intro">
+      {% block heading %}<h1>ArticleGap</h1>{% endblock %}
+    </div>
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <span lang="en" dir="ltr">ArticleGap</span>
+      <a href="https://github.com/ahmershahdev/articlegap" lang="en">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
 </body>
 </html>
