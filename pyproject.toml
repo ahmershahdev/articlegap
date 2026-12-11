@@ -26,7 +26,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP"]
 "config/settings/{development,production,test}.py" = ["F403"]
 
 [tool.mypy]
-files = ["manage.py", "config", "gaps", "tests"]
+files = ["manage.py", "accounts", "config", "gaps", "tests"]
 plugins = ["mypy_django_plugin.main"]
 strict = true
 

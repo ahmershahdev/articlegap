@@ -7,6 +7,7 @@ ArticleGap starts as a single Django application. The CLI and results page share
 | Component | Responsibility |
 | --- | --- |
 | `config/` | Django settings, URL routing and WSGI entry point. Development and tests use SQLite, with an in-memory database in tests. |
+| `accounts/` | Wikimedia sign-in, Django sessions and local accounts keyed by Wikimedia central ID. |
 | `gaps/sources/` | One client per Wikimedia service behind a typed interface. Adapters translate API responses into application data and own batching, continuation, timeouts, retries and request etiquette. Unit tests use fakes or fixtures. |
 | `gaps/` application services | Obtain assessments, resolve candidates and check target-language links. The foreground command and background worker use the same discovery and ranking code. |
 | `gaps/ranking.py` | Pure ranking functions that return each weighted contribution, total score, and rank. |
@@ -52,6 +53,10 @@ The worker stores article length in bytes and visible English Wikipedia category
 Completed runs stream CSV, JSON and wikitext from the same filtered query as the results page. The exports keep saved rank, assessment labels, length, view coverage and the score breakdown. JSON also includes the run's project, target language, date window and weights. CSV treats formula-like text as a literal, and the wikitext table escapes title and assessment text before linking to English Wikipedia. [CSV output in Django](https://docs.djangoproject.com/en/6.1/howto/outputting-csv/) · [MediaWiki tables](https://www.mediawiki.org/wiki/Help:Tables)
 
 In M3, a `WorkList` references a completed run and `WorkItem` tracks the editor and state for a selected article. Claims must be atomic. A publication check verifies the target-language link before marking an item published. M5 adds `Snapshot` for comparisons over time.
+
+## Wikimedia sign-in
+
+ArticleGap uses the confidential OAuth 2.0 authorization code flow on Meta-Wiki with PKCE and the identity-only `mwoauth-authonly` scope. The callback consumes the browser session's short-lived state before exchanging the code. The access token is used once to read the profile and is discarded along with any refresh token. Django stores the authenticated session, the Wikimedia central ID and the current public username. The central ID preserves the local account across Wikimedia username changes. [Wikimedia OAuth developer guide](https://www.mediawiki.org/wiki/OAuth/For_Developers) · [Wikimedia app guidelines](https://meta.wikimedia.org/wiki/OAuth_app_guidelines)
 
 ## Toolforge
 

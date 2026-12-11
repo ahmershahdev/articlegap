@@ -30,7 +30,7 @@ Target: 2027-02-14. Rankings a person can trust and reopen without new API calls
 
 Target: 2027-03-14. An organiser turns a run into a list and a group works through it.
 
-- [ ] Sign in with Wikimedia OAuth, least scope needed
+- [x] Sign in with Wikimedia OAuth, least scope needed
 - [ ] Create a work list from a run; share link; roles for organiser and editor
 - [ ] Claim, release and note an item; two people cannot claim the same item
 - [ ] Detect publication from the interlanguage link and mark the item done
