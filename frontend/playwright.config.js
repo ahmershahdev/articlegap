@@ -4,7 +4,9 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './browser',
   reporter: 'line',
+  workers: 1,
   use: {
+    actionTimeout: 30_000,
     browserName: 'chromium',
     channel: process.env.ARTICLEGAP_BROWSER_CHANNEL || undefined,
     baseURL: 'http://127.0.0.1:8768',
