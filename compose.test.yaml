@@ -1,0 +1,12 @@
+services:
+  db:
+    volumes: !reset []
+    tmpfs: [/var/lib/mysql]
+  web:
+    volumes:
+      - ./frontend/browser:/app/frontend/browser:ro
+    command: [python, frontend/browser/server.py]
+    environment:
+      ARTICLEGAP_BROWSER_DATABASE: mariadb
+      ARTICLEGAP_BROWSER_ORIGIN: http://127.0.0.1:${ARTICLEGAP_LOCAL_PORT:-8000}
+      ARTICLEGAP_BROWSER_BIND: 0.0.0.0:8000

@@ -22,7 +22,8 @@ from django.urls import URLPattern, URLResolver, path
 if TYPE_CHECKING:
     from gaps.sources.http import HTTPResponse
 
-ORIGIN = "http://127.0.0.1:8768"
+ORIGIN = os.environ.get("ARTICLEGAP_BROWSER_ORIGIN", "http://127.0.0.1:8768")
+BIND = os.environ.get("ARTICLEGAP_BROWSER_BIND", "127.0.0.1:8768")
 OAUTH_FIXTURE_PATH = "__fixture/oauth"
 PROFILES = {
     "organiser": {"sub": 101, "username": "Fixture organiser"},
@@ -33,9 +34,15 @@ urlpatterns: list[URLPattern | URLResolver] = []
 
 def main() -> None:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    os.environ["DJANGO_SETTINGS_MODULE"] = "config.settings.development"
+    mariadb = os.environ.get("ARTICLEGAP_BROWSER_DATABASE") == "mariadb"
+    os.environ["DJANGO_SETTINGS_MODULE"] = (
+        "config.settings.local_docker" if mariadb else "config.settings.development"
+    )
     with TemporaryDirectory(prefix="articlegap-browser-") as directory:
-        settings.DATABASES["default"]["NAME"] = str(Path(directory) / "test.sqlite3")
+        if not mariadb:
+            settings.DATABASES["default"]["NAME"] = str(
+                Path(directory) / "test.sqlite3"
+            )
         settings.ROOT_URLCONF = __name__
         settings.WIKIMEDIA_OAUTH_CLIENT_ID = "playwright-fixture"
         settings.WIKIMEDIA_OAUTH_CLIENT_SECRET = token_urlsafe(18)
@@ -48,6 +55,8 @@ def main() -> None:
             [*app_urls, path(f"{OAUTH_FIXTURE_PATH}/authorize", authorize)]
         )
         seed()
+        if mariadb:
+            call_command("collectstatic", verbosity=0, interactive=False)
         with (
             patch(
                 "gaps.sources.wikimedia_oauth.OAUTH_ROOT",
@@ -58,7 +67,7 @@ def main() -> None:
                 partial(WikimediaOAuth, transport=fixture_oauth),
             ),
         ):
-            call_command("runserver", "127.0.0.1:8768", use_reloader=False, verbosity=0)
+            call_command("runserver", BIND, use_reloader=False, verbosity=0)
 
 
 def authorize(request: HttpRequest) -> HttpResponse:
@@ -95,8 +104,11 @@ def seed() -> None:
     from gaps.models import GapItem, GapRun, RunStatus, WorkItem, WorkList
 
     call_command("migrate", verbosity=0, interactive=False)
+    run_id = UUID("42000000-0000-4000-8000-000000000001")
+    if GapRun.objects.filter(pk=run_id).exists():
+        return
     run = GapRun.objects.create(
-        id=UUID("42000000-0000-4000-8000-000000000001"),
+        id=run_id,
         project="Semantic Web",
         language="ur",
         status=RunStatus.COMPLETED,
