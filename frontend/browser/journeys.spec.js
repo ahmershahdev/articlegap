@@ -2,28 +2,34 @@ import { expect } from '@playwright/test';
 import { results, signInAs, test } from './fixtures.js';
 
 const labels = {
-  en: {
-    project: 'WikiProject', target: 'Target language', start: 'Start run',
-    queued: 'Queued', cancel: 'Cancel run', canceled: 'Canceled', resume: 'Resume run',
-    next: 'Next page', importance: 'Importance', apply: 'Apply filters', csv: 'Download CSV',
-    create: 'Create a work list', submitList: 'Create work list', listName: 'Work list name',
-    signIn: 'Sign in with Wikimedia', signOut: 'Sign out', share: 'Share link',
-    join: 'Join as an editor', viewItem: 'View work item for Example article 51',
-    claim: 'Claim item', note: 'Shared note', save: 'Save note', savedNote: 'Saved note',
-    progress: 'View progress', claimed: '1 currently claimed', release: 'Release item',
-    available: 'Available', microTasks: 'Download micro-tasks (CSV)',
-  },
-  ur: {
-    project: 'ویکی منصوبہ', target: 'ہدف کی زبان', start: 'تلاش شروع کریں',
-    queued: 'قطار میں', cancel: 'تلاش منسوخ کریں', canceled: 'منسوخ', resume: 'تلاش جاری رکھیں',
-    next: 'اگلا صفحہ', importance: 'اہمیت', apply: 'فلٹر لگائیں', csv: 'CSV ڈاؤن لوڈ کریں',
-    create: 'کام کی فہرست بنائیں', submitList: 'کام کی فہرست بنائیں', listName: 'کام کی فہرست کا نام',
-    signIn: 'ویکی میڈیا سے داخل ہوں', signOut: 'خروج', share: 'اشتراک کا لنک',
-    join: 'مدیر کے طور پر شامل ہوں', viewItem: 'Example article 51 کا کام دیکھیں',
-    claim: 'کام اپنے ذمے لیں', note: 'مشترکہ نوٹ', save: 'نوٹ محفوظ کریں', savedNote: 'محفوظ نوٹ',
-    progress: 'پیش رفت دیکھیں', claimed: '1 اس وقت کسی کے ذمے', release: 'کام چھوڑیں',
-    available: 'دستیاب', microTasks: 'مختصر کام ڈاؤن لوڈ کریں (CSV)',
-  },
+  project: { en: 'WikiProject', ur: 'ویکی منصوبہ' },
+  target: { en: 'Target language', ur: 'ہدف کی زبان' },
+  start: { en: 'Start run', ur: 'تلاش شروع کریں' },
+  queued: { en: 'Queued', ur: 'قطار میں' },
+  cancel: { en: 'Cancel run', ur: 'تلاش منسوخ کریں' },
+  canceled: { en: 'Canceled', ur: 'منسوخ' },
+  resume: { en: 'Resume run', ur: 'تلاش جاری رکھیں' },
+  next: { en: 'Next page', ur: 'اگلا صفحہ' },
+  importance: { en: 'Importance', ur: 'اہمیت' },
+  apply: { en: 'Apply filters', ur: 'فلٹر لگائیں' },
+  csv: { en: 'Download CSV', ur: 'CSV ڈاؤن لوڈ کریں' },
+  create: { en: 'Create a work list', ur: 'کام کی فہرست بنائیں' },
+  submitList: { en: 'Create work list', ur: 'کام کی فہرست بنائیں' },
+  listName: { en: 'Work list name', ur: 'کام کی فہرست کا نام' },
+  signIn: { en: 'Sign in with Wikimedia', ur: 'ویکی میڈیا سے داخل ہوں' },
+  signOut: { en: 'Sign out', ur: 'خروج' },
+  share: { en: 'Share link', ur: 'اشتراک کا لنک' },
+  join: { en: 'Join as an editor', ur: 'مدیر کے طور پر شامل ہوں' },
+  viewItem: { en: 'View work item for Example article 51', ur: 'Example article 51 کا کام دیکھیں' },
+  claim: { en: 'Claim item', ur: 'کام اپنے ذمے لیں' },
+  note: { en: 'Shared note', ur: 'مشترکہ نوٹ' },
+  save: { en: 'Save note', ur: 'نوٹ محفوظ کریں' },
+  savedNote: { en: 'Saved note', ur: 'محفوظ نوٹ' },
+  progress: { en: 'View progress', ur: 'پیش رفت دیکھیں' },
+  claimed: { en: '1 currently claimed', ur: '1 اس وقت کسی کے ذمے' },
+  release: { en: 'Release item', ur: 'کام چھوڑیں' },
+  available: { en: 'Available', ur: 'دستیاب' },
+  microTasks: { en: 'Download micro-tasks (CSV)', ur: 'مختصر کام ڈاؤن لوڈ کریں (CSV)' },
 };
 
 const lastArticle = 'Example article 51';
@@ -40,7 +46,8 @@ async function downloadCsv(page, label) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-for (const [locale, text] of Object.entries(labels)) {
+for (const locale of ['en', 'ur']) {
+  const text = Object.fromEntries(Object.entries(labels).map(([key, value]) => [key, value[locale]]));
   test.describe(`main journeys in ${locale}`, () => {
     test.use({ locale });
     test.describe.configure({ timeout: 120_000 });
@@ -81,7 +88,7 @@ for (const [locale, text] of Object.entries(labels)) {
       await page.getByRole('button', { name: switched === 'en' ? 'English' : 'اردو' }).click();
       await expect(page.locator('html')).toHaveAttribute('dir', switched === 'en' ? 'ltr' : 'rtl');
       await expect(page).toHaveURL(filteredUrl);
-      const csv = await downloadCsv(page, labels[switched].csv);
+      const csv = await downloadCsv(page, labels.csv[switched]);
       expect(csv).toContain(`"${lastArticle}"`);
       expect(csv).not.toContain('"Example article 1"');
     });
@@ -112,8 +119,10 @@ for (const [locale, text] of Object.entries(labels)) {
       await page.getByRole('button', { name: text.claim }).click();
       const note = 'Check the lead against the article sources.';
       await page.getByRole('textbox', { name: text.note }).fill(note);
-      await page.getByRole('button', { name: text.save }).click();
-      await page.reload();
+      await Promise.all([
+        page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame() && frame.url() === itemUrl),
+        page.getByRole('button', { name: text.save }).click(),
+      ]);
       await expect(page.getByRole('textbox', { name: text.note })).toHaveValue(note);
 
       await page.goto(shareUrl);
