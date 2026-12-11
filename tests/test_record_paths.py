@@ -57,3 +57,4 @@ def test_language_switch_preserves_readable_paths_and_query_strings(
         reverse("set_language"), {"language": "en", "next": "//example.org/path"}
     )
     assert rejected.headers["Location"] == "/"
+    assert client.put(reverse("set_language")).status_code == 405

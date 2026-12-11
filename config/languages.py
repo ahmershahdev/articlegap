@@ -1,9 +1,11 @@
 from django.http import HttpRequest, HttpResponse
 from django.utils.encoding import iri_to_uri
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_http_methods
 from django.views.i18n import set_language
 
 
+@require_http_methods(["GET", "HEAD", "POST"])
 def switch_language(request: HttpRequest) -> HttpResponse:
     response = set_language(request)
     next_path = request.POST.get("next", "")
