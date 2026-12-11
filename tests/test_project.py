@@ -42,11 +42,35 @@ def test_production_requires_explicit_configuration(
         run_module("config.settings.production")
 
 
-def test_production_reads_allowed_hosts(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("trust_proxy", [False, True])
+def test_production_reads_host_and_database_settings(
+    monkeypatch: pytest.MonkeyPatch, trust_proxy: bool
+) -> None:
     monkeypatch.setenv("ARTICLEGAP_SECRET_KEY", "example-key")
     monkeypatch.setenv("ARTICLEGAP_ALLOWED_HOSTS", " example.org, www.example.org, ")
+    monkeypatch.setenv("ARTICLEGAP_DATABASE_NAME", "fixture__articlegap")
+    monkeypatch.setenv("TOOL_TOOLSDB_USER", "fixture")
+    monkeypatch.setenv("TOOL_TOOLSDB_PASSWORD", "fixture-value")
+    monkeypatch.delenv("ARTICLEGAP_DATABASE_HOST", raising=False)
+    monkeypatch.setenv("ARTICLEGAP_TRUST_PROXY_HTTPS", str(int(trust_proxy)))
 
     production = run_module("config.settings.production")
 
     assert production["SECRET_KEY"] == "example-key"
     assert production["ALLOWED_HOSTS"] == ["example.org", "www.example.org"]
+    assert production["DATABASES"]["default"]["ENGINE"] == "django.db.backends.mysql"
+    assert production["DATABASES"]["default"]["NAME"] == "fixture__articlegap"
+    assert production["DATABASES"]["default"]["HOST"] == "tools.db.svc.wikimedia.cloud"
+    assert production["LANGUAGE_COOKIE_SECURE"]
+    assert production.get("SECURE_PROXY_SSL_HEADER") == (
+        ("HTTP_X_FORWARDED_PROTO", "https") if trust_proxy else None
+    )
+
+
+def test_production_requires_database_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ARTICLEGAP_SECRET_KEY", "example-key")
+    monkeypatch.setenv("ARTICLEGAP_ALLOWED_HOSTS", "example.org")
+    monkeypatch.delenv("ARTICLEGAP_DATABASE_NAME", raising=False)
+
+    with pytest.raises(ImproperlyConfigured, match="ARTICLEGAP_DATABASE_NAME"):
+        run_module("config.settings.production")

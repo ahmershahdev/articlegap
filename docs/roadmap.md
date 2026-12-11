@@ -37,14 +37,14 @@ Target: 2027-03-14. An organiser turns a run into a list and a group works throu
 - [x] Progress page: claimed, published, words added, per editor and per week
 - [x] Micro-task export: small tasks such as a lead paragraph or an infobox
 
-## M4 Interface, Urdu and Toolforge launch
+## M4 Interface, Urdu and hosting preparation
 
-Target: 2027-04-18. A public tool people can use in Urdu.
+Target: 2027-04-18. English and Urdu interfaces, with production setup documented in the GitHub repository.
 
 - [x] Vue and Codex front end for results and work lists
 - [x] English and Urdu interface, right-to-left layout, Urdu strings checked by the owner
 - [x] Accessibility pass with keyboard and screen reader, automated checks in CI
-- [ ] Deploy to Toolforge: database, jobs, OAuth consumer, health page
+- [x] Prepare Toolforge hosting: production database, job commands, OAuth setup and health endpoint
 - [ ] Rate limits and an abuse check on run creation
 - [ ] Playwright tests for the main journeys in both languages
 
