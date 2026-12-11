@@ -60,7 +60,7 @@ def test_export_uses_saved_ranks_and_unpublished_items_from_the_shared_list(
     add_item(another_list, 4, "Only in another list")
 
     client = Client()
-    export_url = reverse("work-list-micro-tasks", args=[work_list.pk])
+    export_url = reverse("work-list-micro-tasks", args=[work_list.url_key])
     detail = client.get(reverse("work-list-detail", args=[work_list.pk]))
     assert export_url.encode() in detail.content
     response = client.get(export_url, secure=True)
@@ -86,7 +86,7 @@ def test_export_uses_saved_ranks_and_unpublished_items_from_the_shared_list(
     assert "infobox" in rows[1]["instruction"]
     for row, item in zip(rows, (available, available, claimed, claimed), strict=True):
         assert row["target_language"] == "ur"
-        detail_url = reverse("work-item-detail", args=[work_list.pk, item.pk])
+        detail_url = reverse("work-item-detail", args=[work_list.url_key, item.pk])
         assert row["work_item_url"] == f"https://testserver{detail_url}"
     assert "ExampleEditor" not in str(rows)
     assert "Shared note" not in str(rows)
@@ -96,7 +96,7 @@ def test_micro_tasks_cover_all_pages_of_a_work_list(work_list: WorkList) -> None
     for rank in range(1, 52):
         add_item(work_list, rank, f"Article {rank}")
     client = Client()
-    export_url = reverse("work-list-micro-tasks", args=[work_list.pk])
+    export_url = reverse("work-list-micro-tasks", args=[work_list.url_key])
     second_page = client.get(
         reverse("work-list-detail", args=[work_list.pk]), {"page": 2}
     )

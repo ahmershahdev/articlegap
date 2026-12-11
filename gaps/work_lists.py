@@ -51,7 +51,7 @@ def create_work_list(request: HttpRequest, run_id: UUID) -> HttpResponse:
         and form.is_valid()
     ):
         work_list = _save_work_list(run, request.user, form.cleaned_data["name"], items)
-        return redirect("work-list-detail", list_id=work_list.pk)
+        return redirect("work-list-detail", list_id=work_list.url_key)
 
     return render(
         request,
@@ -61,7 +61,7 @@ def create_work_list(request: HttpRequest, run_id: UUID) -> HttpResponse:
             "count": count,
             "form": form,
             "filter_errors": filters.errors,
-            "results_url": reverse("gap-run", args=[run.pk], query=request.GET),
+            "results_url": reverse("gap-run", args=[run.url_key], query=request.GET),
         },
         status=400 if items is None or request.method == "POST" else 200,
     )
@@ -93,7 +93,7 @@ def work_list_detail(request: HttpRequest, list_id: UUID) -> HttpResponse:
             return HttpResponseForbidden(_("Sign in to join this work list."))
         if work_list.organiser_id != user.pk:
             work_list.editors.add(user)
-        return redirect("work-list-detail", list_id=work_list.pk)
+        return redirect("work-list-detail", list_id=work_list.url_key)
 
     role = work_list.role_for(user) if user.is_authenticated else None
     items = work_list.items.select_related("gap", "claimed_by").order_by(
@@ -108,7 +108,7 @@ def work_list_detail(request: HttpRequest, list_id: UUID) -> HttpResponse:
             "role": role,
             "page": page,
             "share_url": request.build_absolute_uri(
-                reverse("work-list-detail", args=[work_list.pk])
+                reverse("work-list-detail", args=[work_list.url_key])
             ),
         },
     )

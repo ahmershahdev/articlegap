@@ -57,7 +57,7 @@ def test_work_list_has_translated_status_and_unchanged_work_item_links(
     item = WorkItem.objects.create(
         work_list=work_list, gap=completed_run.gapitem_set.get()
     )
-    item_url = reverse("work-item-detail", args=[work_list.pk, item.pk])
+    item_url = reverse("work-item-detail", args=[work_list.url_key, item.pk])
     page = client.get(
         reverse("work-list-detail", args=[work_list.pk]),
         headers={"Accept-Language": "ur"},

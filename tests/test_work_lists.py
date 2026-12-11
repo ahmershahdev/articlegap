@@ -51,7 +51,7 @@ def test_create_list_from_the_filtered_results_and_share_it(
     client.force_login(organiser)
     query = {"importance": "High"}
     results = client.get(reverse("gap-run", args=[run.pk], query=query))
-    create_url = reverse("work-list-create", args=[run.pk], query=query)
+    create_url = reverse("work-list-create", args=[run.url_key], query=query)
     assert results.context["work_list_url"] == create_url
     assert create_url.encode() in results.content
 
@@ -65,7 +65,11 @@ def test_create_list_from_the_filtered_results_and_share_it(
     assert work_list.run == run
     assert work_list.role_for(organiser) == WorkListRole.ORGANISER
     assert not work_list.editors.exists()
-    assert shared_url == reverse("work-list-detail", args=[work_list.pk])
+    assert shared_url == reverse("work-list-detail", args=[work_list.url_key])
+    assert (
+        Client().get(reverse("work-list-detail", args=[work_list.pk])).status_code
+        == 200
+    )
 
     visitor = Client().get(shared_url)
     assert visitor.status_code == 200
@@ -77,7 +81,7 @@ def test_create_list_from_the_filtered_results_and_share_it(
     item = work_list.items.get(gap__rank=1)
     assert f'id="work-item-{item.pk}"'.encode() in visitor.content
     assert (
-        reverse("work-item-detail", args=[work_list.pk, item.pk]).encode()
+        reverse("work-item-detail", args=[work_list.url_key, item.pk]).encode()
         in visitor.content
     )
     assert b"Amina" in visitor.content
@@ -240,7 +244,7 @@ def test_editor_claims_notes_and_releases_work_item(
 ) -> None:
     work_list = work_item.work_list
     list_url = reverse("work-list-detail", args=[work_list.pk])
-    item_url = reverse("work-item-detail", args=[work_list.pk, work_item.pk])
+    item_url = reverse("work-item-detail", args=[work_list.url_key, work_item.pk])
     client, editor = join_as_editor(work_list, "Samira")
     assert item_url.encode() in client.get(list_url).content
     assert b"Claim item" in client.get(item_url).content

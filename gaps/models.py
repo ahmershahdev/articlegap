@@ -7,6 +7,8 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.models import User
 
+from .paths import record_key
+
 
 class RunStatus(models.TextChoices):
     QUEUED = "queued", _("Queued")
@@ -45,6 +47,10 @@ class GapRun(models.Model):
     lease_token = models.UUIDField(null=True)
     lease_expires_at = models.DateTimeField(null=True)
     error = models.TextField(blank=True)
+
+    @property
+    def url_key(self) -> str:
+        return record_key(self.project, self.pk)
 
     class Meta:
         indexes = [models.Index(fields=("status", "queued_at"))]
@@ -122,6 +128,10 @@ class WorkList(models.Model):
         settings.AUTH_USER_MODEL, related_name="joined_lists", blank=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def url_key(self) -> str:
+        return record_key(self.name, self.pk)
 
     def role_for(self, user: User) -> WorkListRole | None:
         if user.pk == self.organiser_id:

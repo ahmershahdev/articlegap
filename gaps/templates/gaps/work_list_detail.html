@@ -3,17 +3,17 @@
 {% block assets %}{% include "gaps/codex_assets.html" %}{% endblock %}
 {% block title %}{{ work_list.name }}{% endblock %}
 {% block breadcrumbs %}
-  {% url 'gap-run' work_list.run_id as run_url %}
+  {% url 'gap-run' work_list.run.url_key as run_url %}
   {% include "site/breadcrumbs.html" with current=work_list.name parent_name=work_list.run.project parent_url=run_url %}
 {% endblock %}
 {% block heading %}<h1>{{ work_list.name }}</h1>{% endblock %}
 {% block content %}
   {% translate "an ArticleGap user" as fallback_organiser %}
-  <p><a href="{% url 'gap-run' work_list.run_id %}">{% translate "Source run" %}</a> &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}</p>
+  <p><a href="{% url 'gap-run' work_list.run.url_key %}">{% translate "Source run" %}</a> &middot; {{ work_list.run.project }} &middot; {{ work_list.run.language }}</p>
   <p>{% blocktranslate with organiser=work_list.organiser.wikimedia_username|default:fallback_organiser %}Organised by {{ organiser }}.{% endblocktranslate %}</p>
   <nav class="export-links" aria-label="{% translate "Work list actions" %}">
-    <a href="{% url 'work-list-progress' work_list.pk %}">{% translate "View progress" %}</a>
-    <a href="{% url 'work-list-micro-tasks' work_list.pk %}">{% translate "Download micro-tasks (CSV)" %}</a>
+    <a href="{% url 'work-list-progress' work_list.url_key %}">{% translate "View progress" %}</a>
+    <a href="{% url 'work-list-micro-tasks' work_list.url_key %}">{% translate "Download micro-tasks (CSV)" %}</a>
   </nav>
   <label for="share-url">{% translate "Share link" %}</label>
   <input id="share-url" type="url" value="{{ share_url }}" readonly aria-describedby="share-hint">
@@ -22,7 +22,7 @@
   {% if role %}
     <p>{% blocktranslate with label=role.label|lower %}Your role is {{ label }}.{% endblocktranslate %}</p>
   {% elif user.is_authenticated %}
-    <form class="run-actions" action="{% url 'work-list-detail' work_list.pk %}" method="post">
+    <form class="run-actions" action="{% url 'work-list-detail' work_list.url_key %}" method="post">
       {% csrf_token %}
       <button type="submit">{% translate "Join as an editor" %}</button>
     </form>
@@ -49,7 +49,7 @@
               <td><a href="https://en.wikipedia.org/?curid={{ item.gap.page_id }}">{{ item.gap.title }}</a></td>
               <td>
                 {% include "gaps/work_item_status.html" %}
-                <small><a href="{% url 'work-item-detail' work_list.pk item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="{% blocktranslate with title=item.gap.title %}View work item for {{ title }}{% endblocktranslate %}">{% translate "View work item" %}</a></small>
+                <small><a href="{% url 'work-item-detail' work_list.url_key item.pk %}{% if page.has_previous %}?page={{ page.number }}{% endif %}" aria-label="{% blocktranslate with title=item.gap.title %}View work item for {{ title }}{% endblocktranslate %}">{% translate "View work item" %}</a></small>
               </td>
             </tr>
           {% endfor %}

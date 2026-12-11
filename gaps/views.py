@@ -119,7 +119,7 @@ def gap_search(request: HttpRequest) -> HttpResponse:
                     None, _("Too many runs. Wait a few minutes and try again.")
                 )
             else:
-                return redirect("gap-run", run_id=run.pk)
+                return redirect("gap-run", run_id=run.url_key)
 
     response = render(
         request, "gaps/search.html", {"form": form, "results": None}, status=status
@@ -139,7 +139,7 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
         if action not in TRANSITIONS:
             return HttpResponseBadRequest(_("Choose a supported run action."))
         if change_run_status(run.pk, action):
-            return redirect("gap-run", run_id=run.pk)
+            return redirect("gap-run", run_id=run.url_key)
         run.refresh_from_db()
         status = 409
     results = None
@@ -154,12 +154,14 @@ def gap_run(request: HttpRequest, run_id: UUID) -> HttpResponse:
             results = list(saved_results(run, items=items))
             if results:
                 work_list_url = reverse(
-                    "work-list-create", args=[run.pk], query=request.GET
+                    "work-list-create", args=[run.url_key], query=request.GET
                 )
             export_links = [
                 (
                     str(label),
-                    reverse("gap-run-export", args=[run.pk, kind], query=request.GET),
+                    reverse(
+                        "gap-run-export", args=[run.url_key, kind], query=request.GET
+                    ),
                 )
                 for kind, label in EXPORT_LABELS.items()
             ]
