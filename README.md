@@ -1,79 +1,58 @@
-<img src="gaps/static/site/logo.png" width="96" height="96" alt="ArticleGap logo: two open pages with a space between them" />
+<p align="center">
+  <img src="gaps/static/site/logo.png" width="96" height="96" alt="ArticleGap logo: two open pages with a space between them" />
+</p>
 
-# ArticleGap
+<h1 align="center">ArticleGap</h1>
 
-Find possible Wikipedia article gaps from English WikiProject assessments. Pick a project and target
-edition, review its ranked candidates, and turn the results into a work list an editing group can share.
+<p align="center">
+  Find missing Wikipedia articles for a target language and turn ranked candidates into a shared editing work list.
+</p>
 
-[Project gallery](https://ahmershah.dev/projects/articlegap) ·
-[Captioned walkthrough](https://ahmershah.dev/projects/articlegap/walkthrough-720.mp4) ·
-[Case study](https://ahmershah.dev/blogs/articlegap-case-study) ·
-[Article](https://ahmershah.dev/blogs/a-missing-wikipedia-language-link) ·
-[GitHub wiki](https://github.com/ahmershahdev/articlegap/wiki)
+<p align="center">
+  <a href="https://ahmershah.dev/projects/articlegap">Project gallery</a> ·
+  <a href="https://ahmershah.dev/projects/articlegap/walkthrough-720.mp4">Captioned walkthrough</a> ·
+  <a href="https://github.com/ahmershahdev/articlegap/wiki">GitHub wiki</a> ·
+  <a href="https://github.com/ahmershahdev/articlegap/releases/tag/v1.0.0">v1.0.0 release</a>
+</p>
 
 ## Screenshots
 
 ![Rank and score breakdown for seven recorded Semantic Web candidates targeting Urdu](docs/screenshots/results.webp)
 
+*Saved results for the Semantic Web WikiProject, targeting Urdu Wikipedia.*
+
 | Shared work list | Urdu results |
-|---|---|
+| --- | --- |
 | ![The organiser's Urdu editing workshop work list with claim status](docs/screenshots/workshop.webp) | ![The saved Semantic Web results in right-to-left Urdu](docs/screenshots/urdu.webp) |
 
-The screenshots and walkthrough use the recorded pilot for rankings and local fixture accounts for editing actions.
+The screenshots and walkthrough use recorded ranking data and local fixture accounts for editing actions.
 
-## The problem
+## How it works
 
-An organiser who runs an editing event needs a short list of articles worth writing. English Wikipedia already has
-that knowledge: WikiProjects rate articles by importance and quality. Nothing carries those ratings over to the
-languages where the articles do not exist. Wikimedia's GapFinder, which recommended missing articles, was deprecated
-in July 2024.
+1. **Find candidates.** Choose an English WikiProject and a target Wikipedia edition. ArticleGap resolves redirects,
+   skips disambiguation pages, and keeps assessed lists eligible. A candidate has no recorded link to the target
+   edition. Check the target wiki for an existing article before starting work.
+2. **Review the ranking.** Each saved result shows its importance, quality, and pageview contributions. Filter by
+   assessment, views, English article length, or topic. Export matching results as CSV, JSON, or wikitext,
+   or read completed runs through the [read-only v1 API](docs/api.md).
+3. **Share the work.** Sign in with Wikimedia to create or join a work list. Editors can claim articles, add shared
+   notes, and download lead paragraph and infobox micro-tasks. The publication worker detects new language links,
+   and the progress page shows claims, publications, and estimated words added. [Organiser guide](docs/organiser-guide.md)
 
-## What makes it different
+Web runs execute in a separate worker and can be reopened, canceled, retried, or resumed. **Gap history** compares
+the 20 most recent completed counts for a WikiProject and target language. The English and right-to-left Urdu
+interfaces work independently of the target edition.
 
-- Scope is a WikiProject, not a single seed article, so a group gets a list that matches its subject
-- Ranking combines WikiProject importance, article quality and pageviews, and shows why an article ranks where it does
-- Lists are shared and tracked: claimed, drafted, published, with publication detected from the wiki itself
-- Accepts a target Wikipedia edition independently of the English or right-to-left Urdu interface
+## Evaluation
 
-## Status
-
-The [Urdu ranking pilot](docs/ranking-pilot.md) compares the default ranking with two baselines over
-recorded Semantic Web and Pakistan gap pools. It includes the shortlist misses and the data to repeat the comparison.
-Open **Gap history** on a completed run to compare the 20 most recent counts for the same WikiProject
-and target language. Changes can reflect both new language links and changes to the assessed article pool.
-
-The Django command and results page find articles missing from a target Wikipedia. M2 adds weighted scoring for
-WikiProject importance, article quality, and pageviews, with each contribution visible in the results. Web runs
-execute in a separate worker and can be reopened, canceled, retried, or resumed. The service
-resolves redirects, skips disambiguation pages, and keeps assessed lists eligible.
-Saved results can be filtered by importance, quality class, minimum views, English article length, and topic category.
-Download the filtered rows as CSV or JSON, or open the wikitext table to copy into a wiki page.
-Reuse completed runs through the [read-only v1 API](docs/api.md).
-The [large-project benchmark](docs/performance.md) records runtime, API request counts, and how to reproduce the run.
-M3 adds Wikimedia sign-in using an identity-only OAuth consumer. From a completed run, apply any filters and choose
-**Create a work list** to save the matching articles in rank order. The creator is the organiser. Anyone with the
-share link can view the list, and signed-in visitors can join as editors. **My work lists** shows lists you organise
-or have joined. Organisers and editors can claim available items. The claimant can add a shared note or release the
-item. Notes stay on the work list after release and are visible to anyone with its share link. The publication
-worker marks an item published when English Wikipedia links to its target edition and saves the linked title and
-detection date. The progress page shows current claims and publications alongside weekly and per-editor activity.
-Words added are estimates from public revisions, and the page shows how many published items have been checked.
-Use **Download micro-tasks (CSV)** on a work list to export lead paragraph and infobox tasks for unpublished
-items. The CSV includes the source article, target language, work item link, and claim status.
-See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
-
-| Milestone | Target | Result |
-|---|---|---|
-| M1 MVP: one WikiProject in, ranked gaps out | 2027-01-31 | A command and one page that list the missing articles of a WikiProject in a target language, ranked by importance. |
-| M2 Ranking, filters and saved runs | 2027-02-14 | Rankings a person can trust and reopen without new API calls. |
-| M3 Work lists for editing groups | 2027-03-14 | An organiser turns a run into a list and a group works through it. |
-| M4 Interface, Urdu and hosting preparation | 2027-04-18 | English and Urdu interfaces, with production setup documented in the GitHub repository. |
-| M5 Evidence, docs and v1.0.0 | 2027-05-16 | Proof the ranking helps, and a release. |
+The [Urdu ranking pilot](docs/ranking-pilot.md) compares the default ranking with two baselines using recorded
+Semantic Web and Pakistan candidates. The [large-project benchmark](docs/performance.md) documents runtime, API
+request counts, and reproduction steps. The [roadmap](docs/roadmap.md) records the completed milestones.
 
 ## Stack
 
 | Layer | Technology |
-|---|---|
+| --- | --- |
 | Application and job runner | Python 3.14, Django, Django management commands |
 | Wikimedia data | WikiProject assessments via WP1, MediaWiki Action API, Wikimedia Pageviews API |
 | Interface | Django templates, Vue, Wikimedia Codex, gettext |
@@ -84,10 +63,6 @@ See the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md).
 The saved results and work list tables use Vue and Wikimedia Codex when frontend assets are built. Results
 support sorting and client-side pagination. Django renders the initial tables and provides the search, filters,
 work list actions, and exports.
-
-Use the **English** and **اردو** buttons to switch the interface while keeping the current work list or
-results page. Urdu uses right-to-left layout, independently of the target Wikipedia language.
-After changing the Urdu catalogue, rebuild it with `uvx --from babel==2.19.0 pybabel compile -d locale -D django`.
 
 ## Data model
 
@@ -140,12 +115,12 @@ Run creation counters live in a separate `RunCreationQuota` table, keyed by acto
 
 To run the web application and worker against MariaDB, use the [Docker Compose quick start](docs/docker.md).
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the repository root.
+For a SQLite development setup, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these
+commands from the repository root.
 
 ```sh
 uv sync --locked
 uv run --locked python manage.py migrate
-uv run --locked python manage.py find_gaps Semantic_Web --lang ur
 uv run --locked python manage.py runserver
 ```
 
@@ -163,6 +138,7 @@ You can still open saved runs while the form is rate-limited.
 Topic filters use exact visible English Wikipedia category names. Length is measured in bytes. Start a new run to
 collect length and category data for a project whose saved results predate the filters.
 
+Run `uv run --locked python manage.py find_gaps Semantic_Web --lang ur` to search from the command line.
 The CLI runs in the foreground by default. Pass `--background` to queue a run and print its status path.
 `process_gap_runs --once` processes at most one queued or interrupted run.
 
@@ -176,10 +152,11 @@ estimates separately, run `uv run --locked python manage.py collect_work_progres
 Weights default to 50 for importance, 30 for quality, and 20 for pageviews. Adjust them in the web form or with
 `--importance-weight`, `--quality-weight`, and `--pageviews-weight`. A pageview weight of zero skips those lookups.
 
-To verify a change locally, run:
+### Verification
 
 ```sh
 uv run --locked python manage.py check
+uv run --locked python manage.py makemigrations --check --dry-run
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
@@ -189,6 +166,8 @@ uv run --locked pytest
 `manage.py` defaults to development settings. Pytest loads the test settings and blocks network sockets. The WSGI
 entry point defaults to production settings. See the [production and Toolforge guide](docs/toolforge.md) for the
 database requirements, worker commands, and health endpoint.
+
+After changing the Urdu catalogue, rebuild it with `uvx --from babel==2.19.0 pybabel compile -d locale -D django`.
 
 ### Wikimedia sign-in
 
@@ -201,11 +180,12 @@ public username and central account ID for sign-in.
 
 ## Guides
 
-- [Organiser guide](docs/organiser-guide.md) for running an editing event
+- [Organiser guide](docs/organiser-guide.md) and [GitHub wiki](https://github.com/ahmershahdev/articlegap/wiki)
 - [Architecture](docs/architecture.md), [API reference](docs/api.md), and [Toolforge runbook](docs/toolforge.md)
 - [Contributing](CONTRIBUTING.md), [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md)
 - [Documentation index for assistants](llms.txt) and [plain-text handbook](llms-full.txt)
 - [Release packages, captions and checksums](https://github.com/ahmershahdev/articlegap/releases)
+- [Engineering case study](https://ahmershah.dev/blogs/articlegap-case-study) and [article on missing language links](https://ahmershah.dev/blogs/a-missing-wikipedia-language-link)
 
 ## Out of scope
 
